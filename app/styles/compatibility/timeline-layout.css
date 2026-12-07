@@ -1,0 +1,184 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .nav-groups {
+    align-items: flex-start;
+  }
+  .nav-groups > div {
+    position: relative;
+    padding-top: 22px;
+  }
+  .nav-groups > div > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    padding: 0;
+    font-size: 11px;
+    color: #5f7580;
+  }
+  .nav-groups > div > span:before,
+  .nav-groups > div > span:after {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    border-top: 1px solid #b9cbd2;
+    vertical-align: middle;
+    margin: 0 5px;
+  }
+  .scroll-hint {
+    font-size: 12px;
+    color: #647a84;
+    background: #eef5f7;
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .timeline-wrap table {
+    min-width: 3400px;
+  }
+  .year-row th {
+    height: 34px;
+    background: #dfeef3;
+    color: #39758d;
+    border-bottom: 1px solid #bdd6df;
+  }
+  .applying-list {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .project-banner h2 {
+    font-weight: 900;
+  }
+  .person small {
+    display: none;
+  }
+  .muted-person {
+    border-radius: 5px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .compact-memo {
+    margin-top: 6px;
+  }
+  .field-error {
+    display: block;
+    color: #c94f58;
+    margin-top: 4px;
+  }
+  .popup-help {
+    color: #6f8189;
+    font-size: 12px;
+  }
+  .period-editor {
+    display: grid;
+    gap: 8px;
+  }
+  .period-editor > div {
+    display: grid;
+    grid-template-columns: 100px 110px 1fr 1fr 30px;
+    gap: 6px;
+  }
+  .period-editor input {
+    border: 1px solid #d5e1e6;
+    border-radius: 6px;
+    padding: 8px;
+    min-width: 0;
+  }
+  .period-editor button {
+    border: 0;
+    background: #f2e4e5;
+    color: #b05a61;
+    border-radius: 6px;
+  }
+  .add-period {
+    margin-top: 10px;
+  }
+  .compact-info {
+    table-layout: fixed;
+    min-width: 2300px;
+  }
+  .compact-info td,
+  .compact-info th {
+    white-space: normal;
+    padding: 5px;
+    height: auto;
+    min-height: 42px;
+  }
+  .compact-info textarea {
+    width: 100%;
+    min-height: 45px;
+    border: 0;
+    background: transparent;
+    resize: vertical;
+  }
+  .compact-info col {
+    min-width: 70px;
+  }
+  .col-resizer {
+    position: absolute;
+    right: -3px;
+    top: 0;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 4;
+  }
+  .compact-info th {
+    overflow: visible;
+  }
+  .entity-button,
+  .period-button {
+    width: 100%;
+    border: 0;
+    background: #eaf4f7;
+    color: #39758d;
+    border-radius: 5px;
+    padding: 7px;
+    white-space: normal;
+  }
+  .period-button small {
+    display: block;
+    margin-top: 4px;
+    font-size: 9px;
+  }
+  .expense-kpis article:nth-child(3) small:after {
+    content: " · 인건비 + 사업비 집행완료금액";
+  }
+  .month-checks {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .period-editor > div {
+      grid-template-columns: 1fr 1fr;
+    }
+    .timeline-wrap table {
+      min-width: 3200px;
+    }
+  }
+}
+@layer binder-legacy-priority {
+  .muted-person {
+    background: #d6dadd;
+    color: #7a8387;
+    padding: 8px;
+  }
+  .compact-memo {
+    height: 120px;
+  }
+  .generated-head {
+    background: #dfeef3;
+  }
+  .compact-info th {
+    position: sticky;
+    top: 34px;
+  }
+  .compact-info thead tr:first-child th {
+    top: 0;
+  }
+}

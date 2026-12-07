@@ -1,0 +1,80 @@
+@layer binder-legacy-priority {
+  /* Compact salary, participation, and labor tables. */
+  .layout-salary tbody th,
+  .layout-salary tbody td,
+  .layout-salary tbody input,
+  .layout-salary tfoot th,
+  .layout-salary tfoot td,
+  .layout-rates tbody th,
+  .layout-rates tbody td,
+  .layout-rates tbody input,
+  .layout-rates tfoot th,
+  .layout-rates tfoot td,
+  .layout-salary .person strong,
+  .layout-rates .person strong,
+  .rates-grid .rate-summary strong {
+    font-weight: 400;
+  }
+  .layout-salary .changed:before {
+    display: none;
+    content: none;
+  }
+  .layout-salary .year-row th,
+  .layout-rates .year-row th {
+    height: 27px;
+  }
+  .layout-salary .timeline-sticky-first,
+  .layout-rates .timeline-sticky-first {
+    position: sticky;
+    left: 0;
+    z-index: 20;
+    background: #f3f8fa;
+  }
+  .layout-salary .year-row .timeline-sticky-first,
+  .layout-rates .year-row .timeline-sticky-first {
+    background: #dfeef3;
+  }
+  .layout-salary .salary-total th,
+  .layout-salary .salary-total td {
+    height: 32px;
+    font-weight: 400;
+  }
+  .layout-salary .analysis-title th,
+  .layout-salary .analysis-title td,
+  .layout-salary .analysis-title ~ tr th,
+  .layout-salary .analysis-title ~ tr td {
+    height: 26px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    font-weight: 400;
+  }
+  .layout-labor tbody th,
+  .layout-labor tbody td {
+    height: 42px;
+    padding: 1px 3px;
+  }
+  .layout-labor .person {
+    padding: 0;
+  }
+  .layout-labor .person .phase-total {
+    display: block;
+  }
+  .layout-labor .labor-sticky-kind,
+  .layout-labor .labor-sticky-person {
+    position: sticky;
+  }
+  .layout-labor .labor-sticky-kind {
+    left: 0;
+  }
+  .layout-labor .labor-sticky-person {
+    left: var(--labor-kind-width);
+  }
+  .layout-labor thead .labor-sticky-kind,
+  .layout-labor thead .labor-sticky-person {
+    z-index: 22;
+  }
+  .layout-labor .rate-cell small {
+    margin-top: 1px;
+    font-size: 8px;
+  }
+}

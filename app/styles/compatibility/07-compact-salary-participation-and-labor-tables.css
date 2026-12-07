@@ -1,0 +1,65 @@
+@layer binder-legacy {
+  /* Compact salary, participation, and labor tables. */
+  .layout-salary th,
+  .layout-salary td,
+  .layout-rates th,
+  .layout-rates td {
+    height: 32px;
+    padding: 1px 3px;
+  }
+  .layout-salary thead th,
+  .layout-rates thead th {
+    font-weight: 800;
+  }
+  .layout-salary .person,
+  .layout-rates .person {
+    padding: 0;
+  }
+  .layout-salary .person strong,
+  .layout-rates .person strong {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .layout-salary td input,
+  .layout-rates td input {
+    height: 22px;
+    font-size: 11px;
+  }
+  .layout-labor .person strong {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .layout-labor .person .phase-total {
+    margin-top: 3px;
+    color: #71828a;
+    font-size: 8px;
+    font-weight: 400;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .layout-labor .labor-sticky-kind,
+  .layout-labor .labor-sticky-person {
+    z-index: 12;
+    background: #fff;
+  }
+  .layout-labor thead .labor-sticky-kind,
+  .layout-labor thead .labor-sticky-person {
+    background: #f3f8fa;
+  }
+  .layout-labor .year-row .labor-sticky-kind,
+  .layout-labor .year-row .labor-sticky-person {
+    background: #dfeef3;
+  }
+  .layout-labor .rate-cell input {
+    height: 22px;
+    font-size: 11px;
+  }
+  .layout-labor .kind {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  .layout-labor .month-exclude {
+    right: 2px;
+    top: 2px;
+  }
+}

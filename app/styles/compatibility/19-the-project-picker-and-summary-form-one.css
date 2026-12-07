@@ -1,0 +1,20 @@
+@layer binder-legacy {
+  /* The project picker and summary form one compact workspace header. */
+  .project-picker label {
+    display: block;
+  }
+  .project-title-inline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .project-title-inline h2 {
+    min-width: 0;
+  }
+  .project-title-inline .status-badge {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,22 @@
+@layer binder-legacy-priority {
+  /* The project picker and summary form one compact workspace header. */
+  .project-workspace-sticky {
+    padding-top: 0;
+  }
+  .project-workspace-sticky .project-picker {
+    margin: 0 0 4px;
+  }
+  .project-picker label {
+    min-width: 370px;
+  }
+  .project-picker select {
+    margin-top: 0;
+  }
+  .project-workspace-sticky .project-picker select {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+  .project-name-line {
+    align-items: center;
+  }
+}

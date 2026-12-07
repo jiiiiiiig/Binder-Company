@@ -1,0 +1,19 @@
+{
+  "demo": {
+    "origin": "https://demo.example.invalid",
+    "projectRef": "dddddddddddddddddddd",
+    "workerName": "binder-demo",
+    "timelineStartYear": 2026
+  },
+  "preview": {
+    "origin": "",
+    "projectRef": "",
+    "workerName": ""
+  },
+  "production": {
+    "origin": "https://primary.example.invalid",
+    "projectRef": "pppppppppppppppppppp",
+    "workerName": "binder",
+    "timelineStartYear": 2024
+  }
+}

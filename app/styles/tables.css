@@ -1,0 +1,82 @@
+@layer binder-tables {
+ .table-wrap,.timeline-wrap,.hr-table-scroll,.expense-grid-scroll,.finance-table-wrap,.settings-table-wrap,.category-list {min-width:0;max-width:100%;border:1px solid var(--ui-line);border-radius:8px;box-shadow:none;overscroll-behavior:contain}
+ .table-wrap,.timeline-wrap,.hr-table-scroll,.expense-grid-scroll,.finance-table-wrap,.settings-table-wrap {overflow:auto;scrollbar-gutter:stable}
+ table {border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.4;background:white}
+ th,td {height:var(--ui-row);padding:7px 10px;border-right:1px solid #ececec;border-bottom:1px solid var(--ui-line);font-weight:400;vertical-align:middle}
+ th {font-weight:600}
+ thead th {background:#f5f5f5;color:#424242;font-size:11px;font-weight:600;line-height:1.45}
+ thead th small {font-size:10px;color:var(--ui-muted);font-weight:400}
+ tbody tr:hover>td:not(.disabled),tbody tr:hover>th {background:#f8fbfe}
+ th.name,.timeline-sticky-first {background:white;text-align:left;color:var(--ui-text)}
+ .sticky.name {box-shadow:2px 0 3px #00000005}
+ .resizable-timeline {table-layout:fixed}
+ .resizable-timeline thead {background:#f5f5f5}
+ .resizable-timeline thead th {height:36px;background:#f5f5f5;color:#424242}
+ .resizable-timeline .year-row th {height:26px;padding-block:4px;background:#ebebeb;color:var(--ui-secondary);font-size:10px}
+ .layout-labor .year-row th {font-size:11px;font-weight:700}
+ .layout-labor thead th.labor-sticky-kind,.layout-labor thead th.labor-sticky-person {text-align:center}
+ .layout-labor .labor-month-head small,.layout-labor .labor-month-head .check {font-size:10px;line-height:1.4}
+ .layout-labor .labor-month-head .check {gap:3px}
+ .layout-labor .labor-month-head input[type="checkbox"] {width:13px;height:13px;min-width:13px}
+ .resizable-timeline tbody>tr>th,.resizable-timeline tbody>tr>td {height:36px}
+ .resizable-timeline.layout-labor tbody>tr>th,.resizable-timeline.layout-labor tbody>tr>td {height:52px}
+ .resizable-timeline th.name {padding:6px 10px;min-width:0}
+ .person {padding:2px 0}.person strong{font-weight:600;font-size:12px;line-height:1.5}.person small{font-size:10px;color:var(--ui-muted);margin-top:1px}
+ td input:not([type="checkbox"]):not([type="radio"]),.rate-control input,.rate-main input {min-height:26px;height:26px;max-width:100%;border:1px solid transparent;border-radius:3px;background:transparent;padding:3px 4px;font-size:12px;text-align:right;font-weight:400;line-height:20px}
+ td input:not([type="checkbox"]):not([type="radio"]):hover {border-color:#d1d1d1;background:white}
+ td input:not([type="checkbox"]):not([type="radio"]):focus {border-color:var(--ui-brand);background:white;outline:1px solid var(--ui-brand);outline-offset:-1px;box-shadow:none}
+ .changed {background:var(--ui-brand-soft)}.changed::before{display:none}.disabled{background:#f0f0f0;color:var(--ui-secondary)}
+ tfoot th,tfoot td,.salary-total th,.salary-total td,.category-total td {background:#ebf3fc;border-top:1px solid #b4d6fa;font-weight:600;height:40px}
+ .summary-cell strong {font-size:13px;font-weight:600}.summary-cell small{font-size:10px;color:var(--ui-secondary)}
+ .analysis-title th,.analysis-title td {background:#f5f5f5;color:var(--ui-secondary);height:30px;font-weight:600}
+ .analysis-title~tr th,.analysis-title~tr td {height:32px;background:#fafafa;font-size:11px}
+ .analysis-title~tr small {font-size:10px;line-height:14px}
+ .salary-analysis-detail {display:block;font-size:10px;line-height:14px}
+ .salary-analysis-detail.is-amount {white-space:nowrap}
+ .over-rate {background:#fff4ce;box-shadow:inset 0 0 0 1px #e5b34c}
+ .kind {padding:3px 6px;min-height:26px;border:1px solid var(--ui-line);border-radius:4px;font-size:10px;font-weight:600;box-shadow:none}
+ .kind.현금 {color:#0c5a9e;background:#ebf3fc}.kind.현물{color:#5c2e91;background:#f3f0fb}
+ .kind.미참여 {color:var(--ui-secondary);background:white}
+ .rate-meta,.rate-control span {font-size:10px;color:var(--ui-muted)}
+ .layout-labor .rate-meta>small {font-size:10px;line-height:14px;color:var(--ui-secondary)}
+ .layout-labor .rate-main>span,.layout-labor .person .phase-total {font-size:10px;line-height:14px;color:var(--ui-secondary)}
+ .history-details summary,.history-details small {font-size:11px;line-height:16px;color:var(--ui-secondary)}
+ .layout-labor .month-kind {height:18px;min-height:18px;border-radius:3px;padding:0 2px;line-height:16px;font-size:10px}
+ .month-exclude {border-color:var(--ui-control-line);background:white;color:var(--ui-secondary)}.month-exclude.on{background:var(--ui-secondary);color:white}
+ .table-resize-handle:hover {background:#0f6cbd30}
+ .project-info-v5 .table-wrap {max-width:100%;max-height:calc(100dvh - 230px);border-radius:8px}
+ .project-info-v5 table {font-size:12px}.project-info-v5 tbody>tr>td{background:white;padding:10px;height:auto;min-height:44px}
+ .project-info-v5 thead tr:first-child>th {top:0;height:32px;background:#ebebeb}
+ .project-info-v5 thead .sub-header>th {top:32px;height:30px;background:#f5f5f5}
+ .project-info-v5 tbody>tr>td:first-child,.project-info-v5 tbody>tr>td:nth-child(2){background:white}
+ .expense-grid-v8 {background:white;border:0;color:var(--ui-text)}
+ .expense-grid-v8 th,.expense-grid-v8 td {height:36px;padding:8px 12px;font-size:12px;border:0;border-right:1px solid #ececec;border-bottom:1px solid var(--ui-line)}
+ .expense-grid-v8 thead th {background:#f5f5f5;font-size:11px;font-weight:600}
+ .expense-grid-v8 thead th:nth-child(2),.expense-grid-v8 .detail-cell,.expense-grid-v8 .detail-cell .detail-input {text-align:left}
+ .expense-grid-v8 thead th:nth-child(n+3):nth-child(-n+5),.expense-grid-v8 .money-cell,.expense-grid-v8 .money-entry-cell {text-align:right;font-variant-numeric:tabular-nums}
+ .expense-grid-v8 .detail-input {padding:4px 0;font-size:12px}
+ .expense-grid-v8 .money-editor input {width:100%;font-size:12px;text-align:right}
+ .expense-grid-v8 .money-editor>span,.expense-grid-v8 .money-editor-disabled {color:var(--ui-secondary)}
+ .expense-grid-v8 .labor-expense-rate small {font-size:10px;line-height:14px;color:var(--ui-secondary)}
+ .expense-grid-v8 .category-name-cell {font-weight:700}
+ .expense-grid-v8 .category-name-cell,.expense-grid-v8 .category-merged {background:var(--ui-subtle);color:var(--ui-text)}
+ .expense-grid-v8 .category-merged b {font-weight:600}
+ .expense-grid-v8 .category-merged button {margin-top:8px;padding:4px 8px;min-height:28px;border:1px solid var(--ui-strong-line);border-radius:var(--ui-radius);background:white;color:var(--ui-brand);font-size:11px;font-weight:600}
+ .expense-grid-v8 .expense-category+.expense-category>tr:first-child>* {border-top:2px solid var(--ui-line)}
+ .expense-grid-v8 .category-summary>td:not(.category-merged) {background:var(--ui-subtle);font-weight:600}
+ .expense-grid-v8 .direct-summary>td {background:#f0f0f0;font-weight:600}
+ .expense-grid-v8 .executed-row>td:not(.category-merged):not(.revision-changed) {background:var(--ui-subtle)}
+ .expense-grid-v8 tfoot .total-label-row>* {background:#f5f5f5;color:var(--ui-secondary);border-top:1px solid var(--ui-line);font-weight:600}
+ .expense-grid-v8 tfoot .grand-summary>* {background:var(--ui-brand-soft);border-top:1px solid #b4d6fa;font-weight:700}
+ .expense-grid-v8 .expense-check {font-size:11px;gap:4px}
+ .expense-grid-v8 .expense-check input {width:14px;height:14px}
+ .expense-grid-v8 .delete-v8 {padding:4px 8px;border:1px solid var(--ui-line);border-radius:4px;background:white;color:var(--ui-secondary)}
+ .expense-grid-v8 .memo-preview-v8 {font-size:11px;color:var(--ui-secondary)}
+ .expense-grid-v8 .revision-changed,.expense-grid-v8 .revision-row-changed>td {background:#fff4ce;box-shadow:inset 0 0 0 1px #d8b342}
+ .hr-payroll th,.hr-payroll td {height:38px;padding:8px 10px;font-size:12px}.hr-payroll td{text-align:right}.hr-payroll td:first-child{text-align:left}.hr-payroll .hr-status{text-align:left;min-width:150px;font-size:11px}
+ .finance-table th,.finance-table td,.settings-table th,.settings-table td {height:38px;padding:9px 12px;font-size:12px}
+ .finance-table th,.settings-table th {background:#f5f5f5;font-weight:600}
+ .finance-table small,.finance-table tr.is-canceled td,.finance-overview-dash {color:var(--ui-secondary)}
+ .revision-changed,.revision-highlight {background:#fff4ce;box-shadow:inset 0 0 0 1px #d8b342}
+ @media(max-width:700px){.timeline-salary,.timeline-rates{max-height:65dvh}.timeline-labor,.expense-grid-scroll{max-height:58dvh}.project-info-v5 .table-wrap{max-height:65dvh}.hr-table-scroll{max-height:65dvh}}
+}

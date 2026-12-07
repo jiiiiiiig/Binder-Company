@@ -1,0 +1,77 @@
+@layer binder-panels {
+ .modal-backdrop,.activity-backdrop {background:#00000038;backdrop-filter:blur(3px);padding:24px;z-index:var(--layer-overlay)}
+ .modal,.hr-dialog,.finance-dialog {border:1px solid #ffffff80;border-radius:12px;background:white;padding:28px;box-shadow:var(--ui-shadow-dialog);max-width:calc(100vw - 40px);max-height:90dvh;overflow:auto}
+ .modal {width:480px}.wide-modal{width:min(760px,100%)}
+ .modal h3,.finance-dialog h3 {font-size:20px;line-height:1.5;font-weight:600;margin:0 32px 20px 0}
+ .modal h4 {font-size:14px;font-weight:600;margin:20px 0 12px}
+ .close {top:14px;right:14px;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:4px;color:var(--ui-secondary);font-size:22px;line-height:1}
+ .close:hover{background:var(--ui-hover)}
+ .modal p,.hr-dialog p {font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+ .activity-panel,.revision-sidebar {border:1px solid var(--ui-line);border-radius:10px;background:white;box-shadow:var(--ui-shadow-dialog);max-width:calc(100vw - 24px)}
+ .activity-panel>header p,.rate-detail-popup>p {color:var(--ui-secondary)}
+ .notification-item.is-complete {opacity:1}
+ .notification-title em {font-size:11px;line-height:16px;background:var(--ui-warning-soft);color:var(--ui-warning)}
+ .notification-item p,.notification-item time {color:var(--ui-secondary)}
+ .notification-item time {font-size:11px;line-height:16px}
+ .workspace-with-revisions {grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:16px}
+ .revision-preview-note {padding:8px 12px;background:var(--ui-warning-soft);color:var(--ui-warning);font-size:12px;line-height:18px}
+ .revision-sidebar {padding:16px;width:auto;min-width:0;max-width:100%;gap:12px;top:16px;right:auto;bottom:auto;max-height:calc(100dvh - 32px);box-shadow:none}
+ .revision-sidebar header {gap:12px;align-items:center}
+ .revision-sidebar h3 {font-size:18px;line-height:24px;font-weight:600;color:var(--ui-text)}
+ .revision-sidebar h4,.revision-sidebar h5 {font-size:12px;line-height:18px;font-weight:600;color:var(--ui-text)}
+ .revision-sidebar header button {min-height:32px;padding:5px 10px;font-size:12px;line-height:20px}
+ .revision-note {font-size:12px;color:var(--ui-secondary);line-height:18px;overflow-wrap:anywhere}
+ .revision-versions {gap:8px;min-width:0}.revision-versions li{min-width:0}
+ .revision-versions button {min-width:0;gap:4px;padding:10px 12px;border:1px solid var(--ui-line);border-radius:6px;background:white;color:var(--ui-text);font-size:12px;overflow-wrap:anywhere}
+ .revision-versions button:hover {background:var(--ui-subtle);border-color:var(--ui-control-line)}
+ .revision-versions strong {font-size:12px;line-height:18px;font-weight:600}
+ .revision-versions time,.revision-versions small {font-size:11px;line-height:16px;color:var(--ui-secondary)}
+ .revision-versions button[aria-pressed="true"] {background:var(--ui-brand-soft);border-color:var(--ui-brand);box-shadow:inset 3px 0 var(--ui-brand)}
+ .revision-detail {display:grid;gap:12px;padding-top:16px;border-color:var(--ui-line)}
+ .revision-item,.revision-confirm {border:1px solid var(--ui-line);border-radius:6px;padding:12px;background:var(--ui-subtle);min-width:0}
+ .revision-item h5 {margin:0 0 8px}.revision-item p{font-size:12px;line-height:18px}
+ .revision-diff {padding:0;font-size:12px;line-height:18px}.revision-diff+.revision-diff{margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-line)}
+ .revision-values {grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:8px;margin-top:6px;font-variant-numeric:tabular-nums}
+ .revision-values>span {text-align:center;color:var(--ui-secondary)}
+ .revision-before,.revision-after {padding:8px;gap:4px;min-width:0;border-radius:4px}
+ .revision-before {background:var(--ui-danger-soft);color:var(--ui-danger)}.revision-after{background:var(--ui-success-soft);color:var(--ui-success)}
+ .revision-before span,.revision-after span {font-size:11px;line-height:16px;font-weight:600;color:var(--ui-secondary)}
+ .revision-before del,.revision-after ins {font-size:12px;line-height:18px}
+ .revision-confirm {gap:8px;background:var(--ui-brand-soft);font-size:12px;line-height:18px;color:var(--ui-text)}
+ .revision-confirm>div {gap:8px;flex-wrap:wrap}.revision-confirm button{min-height:32px;padding:5px 10px;font-size:12px;line-height:20px}
+ .revision-trigger {color:var(--ui-brand);border-color:#b4d6fa;background:white}
+ .revision-link {color:var(--ui-brand);font-size:12px;line-height:18px}
+ .revision-trigger:focus-visible,.revision-sidebar button:focus-visible {outline:2px solid var(--ui-focus);outline-offset:2px}
+ .notification-button b {background:var(--ui-brand);color:white;border-radius:10px;font-size:10px}
+ .notification-categories {display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px 0}
+ .notification-categories button {display:flex;align-items:center;gap:6px;padding:6px 10px;min-height:32px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:white;color:var(--ui-secondary);font-size:12px}
+ .notification-categories button[aria-pressed="true"] {background:var(--ui-brand-soft);border-color:var(--ui-brand);color:var(--ui-brand);font-weight:600}
+ .notification-categories button>span {font-size:10px;color:var(--ui-muted)}
+ .notification-tabs {gap:8px;padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid var(--ui-line)}
+ .notification-tabs button {padding:4px 8px;min-height:28px;border:0;border-radius:4px;background:transparent;color:var(--ui-secondary);font-size:11px;font-weight:400}
+ .notification-tabs button.active {background:var(--ui-hover);color:var(--ui-text);font-weight:600}
+ .notification-list {padding:0 20px 20px}
+ .notification-title {flex-wrap:wrap;gap:6px}
+ .notification-category {padding:2px 6px;border-radius:4px;background:var(--ui-brand-soft);color:var(--ui-brand);font-size:10px;white-space:nowrap}
+ .notification-empty {padding:24px 0;color:var(--ui-secondary);font-size:12px}
+ .updates-page {max-width:960px;margin:0 auto;padding:32px 24px 48px}
+ .updates-heading,.updates-brand,.release-note>header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+ .updates-brand {justify-content:flex-start}
+ .updates-brand .brand-mark {width:44px;height:44px}
+ .updates-brand span {color:var(--ui-secondary);font-size:11px;font-weight:600}
+ .updates-heading h1 {margin:0;font-size:26px}
+ .updates-heading>a {text-decoration:none}
+ .updates-intro {margin:24px 0;color:var(--ui-secondary);font-size:12px;line-height:1.75}
+ .release-note,.release-archive {padding:24px}
+ .release-note h2,.release-archive h2 {margin:0;font-size:20px}
+ .release-note time,.release-archive time {color:var(--ui-muted);font-size:11px}
+ .release-note h3 {margin:16px 0 8px;font-size:15px}
+ .release-note ul {padding-left:20px;margin:0;display:grid;gap:8px;font-size:13px;line-height:1.7}
+ .release-archive>p {margin:8px 0 16px;color:var(--ui-secondary);font-size:12px}
+ .release-archive details {padding:12px 0;border-top:1px solid var(--ui-line)}
+ .release-archive summary {display:flex;gap:12px;cursor:pointer;font-size:12px}
+ .release-archive summary time {flex-shrink:0}
+ .release-archive details p {margin:12px 0 0;color:var(--ui-secondary);font-size:12px;line-height:1.75}
+ @media(max-width:700px){.modal-backdrop,.activity-backdrop{padding:12px}.modal,.hr-dialog,.finance-dialog{padding:22px 18px;max-width:calc(100vw - 24px);max-height:92dvh}.revision-sidebar{inset:12px;width:auto;max-width:none;max-height:calc(100dvh - 24px)}}
+ @media(max-width:1100px){.workspace-with-revisions{grid-template-columns:minmax(0,1fr)}.revision-sidebar{position:static;grid-row:1;inset:auto;max-height:68dvh}.revision-versions{max-height:24dvh}}
+}

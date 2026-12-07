@@ -1,0 +1,11 @@
+{
+  "primarySite": "company",
+  "production": {
+    "secondary": {
+      "origin": "https://binder-secondary.example.invalid",
+      "projectRef": "ssssssssssssssssssss",
+      "workerName": "binder-secondary",
+      "timelineStartYear": 2026
+    }
+  }
+}

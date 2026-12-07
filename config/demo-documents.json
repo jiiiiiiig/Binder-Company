@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "catalogSha256": "f1d99a3fbdb47974b01e0754a3c0e263eeef3467a6c18346aff2062b0827ec09",
+  "files": [
+    {
+      "file": "insurance-2026-01-health.pdf",
+      "sha256": "a592a2d46c06a4ee498fc3bb0d9a7dea2a661428be4d42055a76e647b79fec89",
+      "month": "2026-01",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-01-pension.pdf",
+      "sha256": "8a18f13cd938681462276bada5e36e1d4faee70e1a9d61b49e867c962f33067e",
+      "month": "2026-01",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-01-employment.pdf",
+      "sha256": "3622ffefefadd650c6469d2fa61f85f16df61745bffe9e43d07a41a81e9c24ad",
+      "month": "2026-01",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-01-accident.pdf",
+      "sha256": "a03fd1038405d4eb2bb4c08bc8a1a63e5d2b8d96994394c7413baed694226ee3",
+      "month": "2026-01",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-02-health.pdf",
+      "sha256": "c86ed742c06db1494c96f1d4ec40a1e1f994807cdc8378310005781278af0e25",
+      "month": "2026-02",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-02-pension.pdf",
+      "sha256": "3736d6ab7cd26a1271d4758ea2d621ba6e3e26b1abeac24827a66b1d6465ee58",
+      "month": "2026-02",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-02-employment.pdf",
+      "sha256": "f52dcb75addbaeada815f683e88305698ae3db23e7744e99496e6b5f938dc8e2",
+      "month": "2026-02",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-02-accident.pdf",
+      "sha256": "0a433e28cafb2074fc4831ec93e014c128441a9491645b7552f68bc9a7f0b8d9",
+      "month": "2026-02",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-03-health.pdf",
+      "sha256": "946b2fa7c65918ebbf32807afc1a95bc0389cef7395fa50a1e34f1e5e1e0b43b",
+      "month": "2026-03",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-03-pension.pdf",
+      "sha256": "1457160e82110c9370035f1c56c0521c00ee9ef30492013c1f384bb84ecae727",
+      "month": "2026-03",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-03-employment.pdf",
+      "sha256": "9547899ed11e2da6e77d67a92fdf5f64af4616432b039a8da7d7263d6ae6ee13",
+      "month": "2026-03",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-03-accident.pdf",
+      "sha256": "ab92e1534cc301eee410ef065c0a0167189b06c6807c62ff953e8844f7b02dea",
+      "month": "2026-03",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-04-health.pdf",
+      "sha256": "fecccf2d27b82a3ee4b7b3351a7f11d87da19e82b016fa2aeb2e390b787c2275",
+      "month": "2026-04",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-04-pension.pdf",
+      "sha256": "5288edd1989ce94d039610f10c2ac4b35120b3d78af0e1353799e2e78feb225f",
+      "month": "2026-04",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-04-employment.pdf",
+      "sha256": "453da29139edbb4eca5501c364a0cdd2140691cbdd7fffd3f55101df05f0cafe",
+      "month": "2026-04",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-04-accident.pdf",
+      "sha256": "39d90b850650b822155d96c3c2868ab33641fc9a2fe797f32a14f29ff6de3efb",
+      "month": "2026-04",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-05-health.pdf",
+      "sha256": "69865ea9d41383e62948b9be9802c627044711b53ecb907538f978b6e0ef8996",
+      "month": "2026-05",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-05-pension.pdf",
+      "sha256": "3a1af5becb13593a6be9e75a814762491f97292266c6854a2148e2e5760b7b73",
+      "month": "2026-05",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-05-employment.pdf",
+      "sha256": "e112732812c10ad2da9d03e1f121cc833868a29aa09a529f69a1ef786e759e6c",
+      "month": "2026-05",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-05-accident.pdf",
+      "sha256": "4a16140cf9547d5e189f65611d976373ed273057f55b36b55b5ecdc05cf8f08a",
+      "month": "2026-05",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-06-health.pdf",
+      "sha256": "526f01efa672307f159ffb2d322024b934b02ec0134fd3aebfc6421848572681",
+      "month": "2026-06",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-06-pension.pdf",
+      "sha256": "28fc2d4c93c99a6f916654b606f0af632b5022d94fb80823318eb4398f997ba5",
+      "month": "2026-06",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-06-employment.pdf",
+      "sha256": "02c3ec2af79220f3dc017399105dc26dde5d9f8aa9c1269e99642b2d5f9e1020",
+      "month": "2026-06",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-06-accident.pdf",
+      "sha256": "2cb3a1d367f0b39ed8402024595ce72ea4bb0aa103e4784dfe7b8566acd567c4",
+      "month": "2026-06",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-07-health.pdf",
+      "sha256": "05d092055176cdc7e8284688bc95b77909b700b5d9ffb076aa679959b8c649c5",
+      "month": "2026-07",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-07-pension.pdf",
+      "sha256": "33295a9d5c056e61a41af379ce878609852f93e7864505569e6788f414035405",
+      "month": "2026-07",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-07-employment.pdf",
+      "sha256": "065ad235763967cc67a44779d9bcc80c897c4fcf8aa385d1b37279d5eed347a7",
+      "month": "2026-07",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-07-accident.pdf",
+      "sha256": "330621f49712dce2ea2f2bb1995019b8f3080bcd2e8084eba36e757e6ad6c39c",
+      "month": "2026-07",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-08-health.pdf",
+      "sha256": "712bfa650e2f7b96ad5c3e451664600ee7dd731117f51c87e60d04f7db34e47e",
+      "month": "2026-08",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-08-pension.pdf",
+      "sha256": "8768b931e6bebbfa08d35c93463b7b49f88ac931d6c494a01a20e42731739feb",
+      "month": "2026-08",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-08-employment.pdf",
+      "sha256": "e2fb2cf1336ac55aa39f12abbe50fc5e7b1890c6ee2fd8acaa94c0c4abf50ead",
+      "month": "2026-08",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-08-accident.pdf",
+      "sha256": "5e4d56f3058b2216fae9991a49ccf5197d58dbc62956167393e4b07f4d148676",
+      "month": "2026-08",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-09-health.pdf",
+      "sha256": "7cccd1599f9b98ef20403818df91732629468a8e817db03b978206a3ac56714a",
+      "month": "2026-09",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-09-pension.pdf",
+      "sha256": "8c1adf71aabe2d3f3044a44e40c1ae3d01b697758055b0294916969db7d88f52",
+      "month": "2026-09",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-09-employment.pdf",
+      "sha256": "f829a3f497da2bc6b7273ab6ee59bab889f037dc0942d3eac85a4d7df556c5f1",
+      "month": "2026-09",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-09-accident.pdf",
+      "sha256": "eb24d574bff66a8f326f57d60f631da13e2b11e809fdd0df5aca35dffb1c0df5",
+      "month": "2026-09",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-10-health.pdf",
+      "sha256": "90c0a8763678c303d8528cc630a4bce1c3e37b384a45b9730df5757e30ea711a",
+      "month": "2026-10",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-10-pension.pdf",
+      "sha256": "6fcf2b1e606a820378b6dedaa9c24754eb8b7581b0b42fa311376cd68744e549",
+      "month": "2026-10",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-10-employment.pdf",
+      "sha256": "89f1d239e925c77659c666a7b3a4587344657c001262d8b2bc1ffc9ed14694da",
+      "month": "2026-10",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-10-accident.pdf",
+      "sha256": "320f6c20a503595c43a4c038dc2b2e1d0b4afdcac69a84b6878ed2f4d68f3685",
+      "month": "2026-10",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-11-health.pdf",
+      "sha256": "caca3e5cb4642a91b4e2ef82c973d06bfdb498661072dc4795dc536d6f367dae",
+      "month": "2026-11",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-11-pension.pdf",
+      "sha256": "e04740ca1dcd486a1bac8d6cf1741b58d4d53debba7315ce983713e5f207709d",
+      "month": "2026-11",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-11-employment.pdf",
+      "sha256": "d1931fcd18a44d5baf036f5cb515507a9cbc2d61d7228833f9bce3048c833899",
+      "month": "2026-11",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-11-accident.pdf",
+      "sha256": "65b06c700cdeb25fdc61053c5e266087bcb9175236f58efcd18d54f920143806",
+      "month": "2026-11",
+      "type": "accident"
+    },
+    {
+      "file": "insurance-2026-12-health.pdf",
+      "sha256": "de29d9e1810a598212aa37bbcf193683d26ddf344cfcd34897bdd01589e76615",
+      "month": "2026-12",
+      "type": "health"
+    },
+    {
+      "file": "insurance-2026-12-pension.pdf",
+      "sha256": "a14bb1c5c96da8a68dd5ad87d90764be6198870cb26f1e1ca3ff205c0fd300e1",
+      "month": "2026-12",
+      "type": "pension"
+    },
+    {
+      "file": "insurance-2026-12-employment.pdf",
+      "sha256": "a661296c20db386a17d2400b6053ab15bae25294705a9118c6d5ae8a12d18ae8",
+      "month": "2026-12",
+      "type": "employment"
+    },
+    {
+      "file": "insurance-2026-12-accident.pdf",
+      "sha256": "e58dcf1b52a682aa9b7e58e2647806253c75a2fbc6d4e237d7a51057dd3600b0",
+      "month": "2026-12",
+      "type": "accident"
+    }
+  ],
+  "provenance": "Generated demo examples only; no company originals, identifiers or attachments used."
+}

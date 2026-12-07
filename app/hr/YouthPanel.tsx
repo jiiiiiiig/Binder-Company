@@ -1,0 +1,13 @@
+"use client";
+import {youthProgress,type YouthProject,type YouthSlot} from './youth-obligation';
+import type {LaborEmployee,LaborProject} from './labor-engine';
+export default function YouthPanel({project,employees,projects,onChange,readOnly}:{project:YouthProject;employees:(LaborEmployee&{name:string})[];projects:LaborProject[];onChange:(slots:YouthSlot[])=>void;readOnly:boolean}){
+ const slots=project.youthSlots||[],progress=youthProgress(project,employees,projects,new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}).slice(0,7));
+ if(!project.youthRequired&&!slots.length)return null;
+ const edit=(id:string,index:number,patch:Partial<YouthSlot['assignments'][number]>)=>onChange(slots.map(s=>s.id===id?{...s,assignments:s.assignments.map((a,i)=>i===index?{...a,...patch}:a)}:s));
+ return <details className="hr-evidence"><summary>청년의무 · 필요 {progress.required}자리 / 충족 {progress.fulfilled}자리 / 부족 {progress.remaining}자리</summary><p className="hr-notice">자리마다 100% 참여한 12개월을 따로 확인합니다. 대체 인력은 같은 자리에 이어서 배정하세요. 월 단위 참고용이며 실제 일수·대체 기한 충족 여부는 별도 확인이 필요합니다.</p>
+ {slots.map((slot,i)=>{const result=progress.slots[i];return <div key={slot.id} className="hr-review"><h4>{i+1}번 자리 · {result.recognized.length}/12개월 · 향후 예정 {result.expected.length}개월 {result.fulfilled?'충족':'진행 중'}</h4>{slot.assignments.map((a,j)=><div className="hr-assignment" key={j}><select aria-label={`${i+1}번 자리 ${j+1}번째 인력`} disabled={readOnly} value={a.employeeId} onChange={e=>edit(slot.id,j,{employeeId:e.target.value})}><option value="">직원 선택</option>{employees.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><input type="month" aria-label="배정 시작 월" disabled={readOnly} value={a.start} onChange={e=>edit(slot.id,j,{start:e.target.value})}/><span>~</span><input type="month" aria-label="배정 종료 월" disabled={readOnly} value={a.end} onChange={e=>edit(slot.id,j,{end:e.target.value})}/>{!readOnly&&<button className="ghost" onClick={()=>onChange(slots.map(s=>s.id===slot.id?{...s,assignments:s.assignments.filter((_,n)=>n!==j)}:s))}>배정 삭제</button>}</div>)}
+ {result.conflicts.length>0&&<p className="hr-error">{result.conflicts.join(' · ')}</p>}{!readOnly&&<div className="hr-actions"><button className="ghost" onClick={()=>onChange(slots.map(s=>s.id===slot.id?{...s,assignments:[...s.assignments,{employeeId:'',start:project.start,end:project.end}]}:s))}>+ 대체/참여 인력</button><button className="ghost" onClick={()=>onChange(slots.filter(s=>s.id!==slot.id))}>자리 삭제</button></div>}</div>})}
+ {!readOnly&&<button className="ghost" onClick={()=>onChange([...slots,{id:crypto.randomUUID(),assignments:[]}])}>+ 의무 자리 추가</button>}
+ </details>;
+}

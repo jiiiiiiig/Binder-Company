@@ -1,0 +1,399 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .nav-groups {
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid #d5e1e6;
+    margin-bottom: 24px;
+  }
+  .nav-groups > div {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .nav-groups > div + div {
+    border-left: 1px solid #d7e1e5;
+    padding-left: 12px;
+  }
+  .nav-groups span {
+    font-size: 10px;
+    color: #8a999f;
+    font-weight: 800;
+    padding: 0 8px 15px;
+  }
+  .nav-groups button {
+    border: 0;
+    background: transparent;
+    padding: 13px 13px;
+    color: #75848d;
+    font-weight: 700;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-groups button.active {
+    color: #2e708b;
+    border-color: #69aeca;
+  }
+  .right-tools {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .include {
+    background: #fff8d8;
+    border: 1px solid #efd474;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .project-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eef7fa;
+    border: 1px solid #d7e7ed;
+    border-radius: 11px;
+    padding: 19px 21px;
+    margin-bottom: 15px;
+  }
+  .project-banner h2 {
+    font-size: 25px;
+    margin: 6px 0 3px;
+  }
+  .project-banner p {
+    margin: 0;
+    color: #74868e;
+  }
+  .project-banner label {
+    font-size: 11px;
+    color: #75848d;
+  }
+  .project-banner select {
+    display: block;
+    margin-top: 5px;
+    border: 1px solid #cfdee4;
+    background: white;
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .status-badge {
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 12px;
+    padding: 4px 8px;
+  }
+  .s-참여중 {
+    background: #d9eee4;
+    color: #3e8065;
+  }
+  .s-완료 {
+    background: #e7eaec;
+    color: #69777e;
+  }
+  .s-지원중 {
+    background: #fff0b8;
+    color: #936d00;
+  }
+  .s-탈락 {
+    background: #f3dfe1;
+    color: #a5535a;
+  }
+  .month-checks {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin-bottom: 22px;
+  }
+  .month-checks > div {
+    border: 1px solid #dde7eb;
+    border-radius: 8px;
+    padding: 9px;
+    background: #fafcfc;
+  }
+  .month-checks b {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 7px;
+  }
+  .check {
+    align-items: center;
+    gap: 5px;
+    margin: 4px 0;
+  }
+  .check input {
+    display: none;
+  }
+  .check i {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border: 1px solid #b7c5ca;
+    border-radius: 4px;
+    background: white;
+    font-style: normal;
+    color: white;
+  }
+  .check input:checked + i {
+    background: #659db3;
+    border-color: #659db3;
+  }
+  .rate-cell input {
+    width: 64px;
+  }
+  .rate-cell > span {
+    font-size: 10px;
+    color: #788990;
+  }
+  .rate-cell small {
+    display: block;
+    color: #71828a;
+    margin-top: 5px;
+    font-size: 9px;
+  }
+  .rate-summary strong {
+    display: block;
+  }
+  .rate-summary small {
+    display: block;
+    margin-top: 5px;
+    color: #71828a;
+  }
+  .expense-kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .expense-kpis input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .expense-kpis small {
+    display: block;
+    color: #74858d;
+    font-size: 10px;
+    margin-top: 7px;
+  }
+  .summary-budget {
+    border: 1px solid #dce6ea;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+  }
+  .summary-budget > div {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    padding: 10px 14px;
+    border-bottom: 1px solid #e3eaed;
+    align-items: center;
+  }
+  .summary-budget > div:first-child {
+    background: #f2f7f9;
+    color: #526b76;
+    font-size: 11px;
+  }
+  .summary-budget > div:last-child {
+    border: 0;
+  }
+  .summary-budget strong {
+    text-align: right;
+    font-size: 12px;
+  }
+  .summary-budget .subtotal {
+    background: #edf5f7;
+    border-top: 2px solid #c2dae3;
+  }
+  .summary-budget .grand {
+    background: #dfeef3;
+    border-top: 2px solid #9dc5d4;
+  }
+  .expense-title small {
+    font-size: 11px;
+    color: #7a8a91;
+    margin-left: 8px;
+  }
+  .expense-tree {
+    border: 1px solid #dce6ea;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .expense-group + .expense-group {
+    border-top: 7px solid #edf2f4;
+  }
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f4f8fa;
+  }
+  .group-head b {
+    display: block;
+  }
+  .group-head span {
+    display: block;
+    color: #75858d;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+  .group-head button {
+    border: 1px solid #cadbe2;
+    background: white;
+    border-radius: 6px;
+    padding: 6px 9px;
+    color: #397b96;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .labor-linked {
+    padding: 12px 14px;
+    color: #4f6e7b;
+    background: #fbfdfd;
+  }
+  .line-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 70px 70px 1.4fr;
+    align-items: center;
+    min-height: 48px;
+    border-top: 1px solid #e1e8eb;
+  }
+  .line-grid.head {
+    min-height: 34px;
+    background: #fafcfc;
+    color: #7c8a91;
+    font-size: 10px;
+  }
+  .line-grid > * {
+    margin: 0 8px;
+  }
+  .line-grid input {
+    border: 0;
+    background: transparent;
+    outline: none;
+    text-align: right;
+  }
+  .line-grid input:first-child {
+    text-align: left;
+  }
+  .line-grid input:disabled {
+    background: #eef1f2;
+    color: #a0a9ad;
+  }
+  .line-grid.executed {
+    background: #eceff0;
+    color: #7e898e;
+  }
+  .line-grid.executed input {
+    color: #7e898e;
+  }
+  .evidence-warn {
+    outline: 3px solid #f1c53f;
+    outline-offset: -3px;
+    border-radius: 5px;
+    background: #fff5c7;
+  }
+  .memo-preview {
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: #527585;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tree-subtotal {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #dfeef3;
+    border-bottom: 2px solid #9dc5d4;
+  }
+  .info-wrap {
+    max-height: 68vh;
+  }
+  .info-table {
+    min-width: 3400px;
+  }
+  .info-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .info-table td {
+    height: 70px;
+  }
+  .info-table input,
+  .info-table select {
+    border: 0;
+    background: transparent;
+    width: 135px;
+    outline: none;
+  }
+  .info-table input:focus,
+  .info-table select:focus {
+    background: white;
+    box-shadow: 0 0 0 2px #8cc5da;
+    border-radius: 4px;
+  }
+  .note-cell {
+    display: block;
+    border: 0;
+    background: #eaf4f7;
+    color: #397b96;
+    border-radius: 5px;
+    padding: 5px 7px;
+    margin: 0 auto 5px;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .memo-area {
+    width: 100%;
+    height: 240px;
+    border: 1px solid #d5e1e6;
+    border-radius: 9px;
+    padding: 13px;
+    resize: vertical;
+    outline: none;
+  }
+  .memo-area:focus {
+    box-shadow: 0 0 0 2px #8cc5da;
+  }
+  .amount-input {
+    width: 90px;
+  }
+  @media (max-width: 900px) {
+    .nav-groups {
+      overflow: auto;
+    }
+    .nav-groups > div {
+      min-width: max-content;
+    }
+    .month-checks {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .expense-kpis {
+      grid-template-columns: 1fr 1fr;
+    }
+    .line-grid {
+      grid-template-columns: 1.5fr 1fr 1fr 55px 55px 1fr;
+    }
+    .right-tools {
+      align-items: flex-end;
+      flex-direction: column;
+    }
+    .project-banner {
+      align-items: flex-start;
+      gap: 12px;
+      flex-direction: column;
+    }
+  }
+}
+@layer binder-legacy-priority {
+  .check {
+    display: flex;
+    font-size: 10px;
+    color: #65767e;
+  }
+}

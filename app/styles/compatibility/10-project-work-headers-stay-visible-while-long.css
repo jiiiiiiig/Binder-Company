@@ -1,0 +1,38 @@
+@layer binder-legacy {
+  /* Project work headers stay visible while long labor and expense grids scroll. */
+  .project-workspace-sticky {
+    position: sticky;
+    top: 78px;
+    z-index: 18;
+    margin: 0 0 20px;
+    padding: 2px 0 10px;
+    background: #fff;
+    box-shadow: 0 12px 16px -16px #284b5966;
+  }
+  .project-workspace-sticky .project-picker {
+    margin-bottom: 9px;
+  }
+  .project-workspace-sticky .project-banner {
+    margin-bottom: 9px;
+    padding: 12px 16px;
+  }
+  .project-workspace-sticky .budget-grid,
+  .project-workspace-sticky .expense-kpis {
+    margin: 9px 0 0;
+  }
+  .project-summary-line {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-top: 5px;
+  }
+  .project-summary-line > span {
+    flex: 0 0 52px;
+    color: #66808b;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .project-summary-line p {
+    white-space: normal;
+  }
+}

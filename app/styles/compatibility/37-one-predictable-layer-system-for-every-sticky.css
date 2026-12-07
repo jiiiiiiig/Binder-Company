@@ -1,0 +1,10 @@
+@layer binder-legacy-priority {
+  /* One predictable layer system for every sticky surface, dialog and side panel. */
+  .project-workspace-sticky {
+    z-index: var(--layer-workspace-sticky);
+  }
+  .modal-backdrop,
+  .activity-backdrop {
+    z-index: var(--layer-overlay);
+  }
+}

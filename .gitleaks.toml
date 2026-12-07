@@ -1,0 +1,25 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-privileged-key"
+description = "Supabase privileged key must never enter shared source or artifacts"
+regex = '''sb_secret_[A-Za-z0-9_-]{12,}'''
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''^sb_secret_SYNTHETIC_KEY_ONLY$''']
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Vinext's generated server-only prerender nonce; no provider credentials"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^"?prerenderSecret"?\s*:\s*"[a-fA-F0-9]{32,128}"?$''']
+paths = ['''(^|/)dist/server/(ssr/)?vinext-server\.json$''']
+
+[allowlist]
+paths = ['''(^|/)node_modules/''', '''(^|/)work/''', '''(^|/)\.wrangler/''']
+# Supabase explicitly labels these as public client keys. Elevated keys remain scanned.
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']

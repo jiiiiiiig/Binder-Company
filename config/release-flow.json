@@ -1,0 +1,7 @@
+{
+  "mode": "local-free-demo-then-approved-production",
+  "githubActionsEnabled": false,
+  "productionAutomaticBuildsDisabled": false,
+  "productionRollbackBaselineVerified": false,
+  "databaseMigrationsAutomatic": false
+}

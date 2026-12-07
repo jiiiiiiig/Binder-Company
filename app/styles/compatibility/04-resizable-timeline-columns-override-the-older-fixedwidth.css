@@ -1,0 +1,18 @@
+@layer binder-legacy {
+  /* Resizable timeline columns override the older fixed-width rules. */
+  .labor-grid {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .labor-grid .timeline-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-y: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-gutter: stable;
+  }
+}

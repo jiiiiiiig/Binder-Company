@@ -1,0 +1,14 @@
+import {spawnSync} from 'node:child_process';
+import {readdirSync} from 'node:fs';
+const selected=process.argv.slice(2);
+const files=selected.length?selected:readdirSync('tests').filter(n=>n.endsWith('.test.ts')).map(n=>`tests/${n}`);
+const result=spawnSync(process.execPath,['--experimental-strip-types','--test','--test-concurrency=1','--test-reporter=tap',...files],{encoding:'utf8',maxBuffer:20*1024*1024,timeout:300000});
+const output=(result.stdout||'')+'\n'+(result.stderr||'');
+const counts=Object.fromEntries([...output.matchAll(/^# (tests|pass|fail|cancelled|skipped) (\d+)$/gm)].map(m=>[m[1],Number(m[2])]));
+const failedFiles=[...output.matchAll(/^\s*location: '([^']+)'/gm)].map(m=>m[1]).filter(p=>!p.includes('://')).map(p=>p.replaceAll('\\','/').split('/tests/').at(-1));
+const types=[...new Set([...output.matchAll(/(?:name: |error: ')([A-Za-z]+Error)\b/g)].map(m=>m[1]))];
+const codes=[...new Set([...output.matchAll(/code: '?([A-Z0-9_]+)'?/g)].map(m=>m[1]))];
+const categories=['assertion','syntax','missing expected rejection','schema application failed','module not found','permission denied','configuration rejected'];
+const errors=[...output.matchAll(/^\s+error: (.+)$/gm)].map(m=>categories.find(category=>m[1].toLowerCase().includes(category))||'withheld').slice(0,15);
+console.log(JSON.stringify({passed:result.status===0,exitCode:result.status,counts,failedFiles,errorTypes:types,codes,errorCategories:errors,details:'Original output withheld; paths and categories only'}));
+process.exit(result.status??1);

@@ -1,0 +1,3 @@
+/* Fixed order, independent of route CSS loading. Historical priorities are kept
+   inside compatibility layers; new components never need escalation wars. */
+@layer theme, base, binder-legacy, binder-legacy-priority, binder-foundation, binder-shell, binder-forms, binder-tables, binder-panels, binder-workflows, utilities;

@@ -1,0 +1,4 @@
+# Preserve the exact bytes of the reviewed PDF catalog on every platform.
+config/demo-documents/catalog.json -text
+# Reviewed OCR files must retain upstream bytes and integrity hashes on Windows.
+public/ocr/** -text

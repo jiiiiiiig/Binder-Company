@@ -1,0 +1,18 @@
+@layer binder-legacy {
+  /* Participation: fixed columns and no yellow youth/over-allocation fill. */
+  .rates-grid .timeline-wrap table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .rates-grid .timeline-wrap td,
+  .rates-grid .timeline-wrap thead tr:last-child th:not(.name) {
+    overflow: hidden;
+  }
+  .rates-grid .rate-summary strong {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,52 @@
+@layer binder-legacy {
+  /* Access deletion keeps every change in the page-level bulk save flow. */
+  .access-table {
+    min-width: 760px;
+  }
+  .access-table th:nth-child(1) {
+    width: 20%;
+  }
+  .access-table th:nth-child(2) {
+    width: 34%;
+  }
+  .access-table th:nth-child(3) {
+    width: 20%;
+  }
+  .access-table th:nth-child(4) {
+    width: 18%;
+  }
+  .access-table th:nth-child(5) {
+    width: 8%;
+  }
+  .access-table .pending-access-delete {
+    background: #f5eeee;
+    color: #91777a;
+  }
+  .access-table .pending-access-delete td:not(:last-child) {
+    opacity: 0.66;
+  }
+  .access-table .pending-access-delete td:nth-child(2) > strong {
+    text-decoration: line-through;
+  }
+  .access-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 28px;
+    border: 1px solid #e2c8cb;
+    border-radius: 6px;
+    background: #fff7f7;
+    color: #a7555d;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .access-delete-button.undo {
+    border-color: #b8d4de;
+    background: #f1f9fb;
+    color: #39758b;
+  }
+  .access-delete-locked {
+    color: #a5b0b5;
+  }
+}

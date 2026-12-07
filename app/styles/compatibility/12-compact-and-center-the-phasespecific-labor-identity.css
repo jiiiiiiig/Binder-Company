@@ -1,0 +1,29 @@
+@layer binder-legacy {
+  /* Compact and center the phase-specific labor identity columns. */
+  .layout-labor tbody tr > *:nth-child(3) .check {
+    justify-content: center;
+  }
+  .layout-labor .kind {
+    display: block;
+    margin: auto;
+    padding-inline: 4px;
+  }
+  @media (max-width: 700px) {
+    .project-workspace-sticky {
+      top: 126px;
+    }
+    .project-summary-line {
+      align-items: flex-start;
+    }
+    .project-summary-line > span {
+      flex-basis: 44px;
+    }
+    .project-workspace-sticky .expense-kpis {
+      grid-template-columns: repeat(5, minmax(145px, 1fr));
+      overflow-x: auto;
+    }
+    .project-workspace-sticky .labor-budget-grid {
+      overflow-x: auto;
+    }
+  }
+}

@@ -1,0 +1,128 @@
+@layer binder-workflows {
+ .manual-save-bar,.project-inline-save,.finance-toolbar,.settings-save-bar {border:1px solid var(--ui-line);border-radius:8px;background:white;box-shadow:none;gap:16px;padding:12px 16px;min-width:0;flex-wrap:wrap}
+ .manual-save-bar {margin:0 0 16px}.manual-save-bar>div{min-width:0}.manual-save-bar strong{font-size:12px;font-weight:600}.manual-save-bar span{font-size:11px;color:var(--ui-secondary);line-height:1.6}
+ .manual-save-bar.has-changes,.project-inline-save.has-changes,.finance-toolbar.has-changes,.settings-save-bar.has-changes {background:var(--ui-brand-soft);border-color:#b4d6fa}
+ .manual-save-bar.has-remote,.project-inline-save.has-remote {background:var(--ui-warning-soft);border-color:#e5c365}
+ .manual-save-actions,.finance-toolbar-actions,.settings-actions {gap:8px;flex-wrap:wrap}
+ .manual-save-actions button,.project-inline-save .manual-save-actions button {min-width:64px;min-height:32px;padding:5px 12px;font-size:12px;border-radius:var(--ui-radius)}
+ .project-workspace-sticky {top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;background:var(--ui-surface);padding:0 0 16px;margin:0 0 16px;border:0;border-radius:0;box-shadow:none}
+ .project-workspace-sticky>.project-picker {grid-column:1;grid-row:1;margin:0;align-self:end}
+ .project-workspace-sticky>.revision-workspace-toolbar {grid-column:2;grid-row:1;align-self:end;margin:0}
+ .project-workspace-sticky>.project-banner,.project-workspace-sticky>.revision-editable {grid-column:1/-1}
+ .project-workspace-sticky>.project-banner {grid-row:2;margin:0}
+ .project-banner,.project-title {background:white;border:1px solid var(--ui-line);border-radius:8px;box-shadow:none;padding:16px;min-width:0}
+ .project-banner {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+ .project-banner-main {display:contents}
+ .project-banner .project-heading-button {grid-column:1/-1;grid-row:1;min-width:0}
+ .project-name-line,.project-title-inline {min-width:0;gap:12px}
+ .project-banner .project-summary-line {margin:0;gap:12px}
+ .project-summary-line>span {font-size:11px;color:var(--ui-secondary);font-weight:600}
+ .project-banner .project-summary-line+.project-summary-line {margin-top:8px}
+ .project-title h2,.project-banner h2 {font-size:17px;line-height:1.5;font-weight:600;color:var(--ui-text)}
+ .project-title p,.project-banner p {color:var(--ui-secondary);font-size:11px;line-height:1.6}
+ .project-workspace-sticky .project-banner>label {grid-column:1;grid-row:2;display:grid;gap:4px;min-width:0;width:min(320px,100%);max-width:100%;font-size:12px;font-weight:600}
+ .project-banner>label select {min-width:0;margin:0;min-height:36px;font-size:12px;font-weight:400}
+ .project-inline-save {grid-column:2;grid-row:2;align-self:end;width:auto;margin:0;padding:0;border:0;border-radius:0;gap:12px;background:transparent}.project-inline-save>span{font-size:11px;white-space:normal;color:var(--ui-secondary)}
+ .phase-strip {background:white;border:1px solid var(--ui-line);border-radius:6px;padding:10px 12px;gap:12px;flex-wrap:wrap;font-size:12px}
+ .phase-strip select {min-height:32px;padding:4px 8px;font-size:12px}
+ .budget-grid,.expense-kpis {gap:12px;margin:0}
+ .project-workspace-sticky .labor-budget-grid {grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+ .budget,.expense-kpis article {background:white;border:1px solid var(--ui-line);border-radius:8px;padding:16px;box-shadow:none}
+ .budget {container:budget-card/inline-size}
+ .project-workspace-sticky .budget-title,.project-workspace-sticky .labor-execution-card>b {font-size:12px;font-weight:600;color:var(--ui-secondary)}
+ .project-workspace-sticky .budget-values {gap:12px;margin:8px 0}
+ .project-workspace-sticky .budget-values>label {display:grid;grid-template-rows:auto 36px;gap:4px;min-width:0}
+ .project-workspace-sticky .budget-values span {font-size:11px;line-height:16px;margin-bottom:0;color:var(--ui-secondary)}
+ .project-workspace-sticky .budget-values em {font-size:11px;color:var(--ui-secondary)}
+ .project-workspace-sticky .budget-values input,.project-workspace-sticky .budget-values strong {font-size:14px;font-weight:600}
+ .budget-value {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;min-width:0}
+ .project-workspace-sticky .budget-values .budget-value input,.project-workspace-sticky .budget-values .budget-value strong {display:block;width:100%;height:36px;min-height:36px;padding:7px 10px;border:1px solid transparent;line-height:20px;text-align:right}
+ .project-workspace-sticky .budget-values .budget-value input {border-color:var(--ui-control-line);background:white;border-radius:var(--ui-radius)}
+ .budget-value em {line-height:20px}
+ .labor-section-label {align-items:baseline;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding:12px 0 0;border-color:var(--ui-line)}
+ .labor-section-label h3 {font-size:14px;font-weight:600;color:var(--ui-text)}
+ .labor-section-label small {font-size:11px;color:var(--ui-secondary)}
+ .budget-head {font-size:11px;color:var(--ui-secondary)}.budget-head>span{font-weight:600;color:var(--ui-secondary)}
+ .budget>strong,.expense-kpis strong {font-size:22px;font-weight:600;color:var(--ui-text)}
+ .project-workspace-sticky .budget:not(.labor-execution-card)>div:last-child {position:static;font-size:11px;line-height:16px;margin-bottom:4px}
+ .project-workspace-sticky .labor-execution-card>div:last-child {font-size:11px;line-height:16px}
+ .project-workspace-sticky .expense-kpis article>span,.project-workspace-sticky .expense-kpis small {font-size:11px;line-height:16px;color:var(--ui-secondary)}
+ .progress,.expense-meter {height:4px;border-radius:2px;background:#ebebeb}.progress i,.expense-meter i{background:var(--ui-brand);border-radius:2px}
+ .status-badge,.pill {border-radius:4px;font-size:10px;padding:3px 7px;font-weight:600;background:var(--ui-brand-soft);color:var(--ui-brand)}
+ .s-참여중 {background:var(--ui-brand-soft);color:#0c5a9e}
+ .s-지원중 {background:#f3f0fb;color:#5c2e91}
+ .s-수행완료 {background:#ebebeb;color:var(--ui-secondary)}
+ .s-탈락 {background:var(--ui-danger-soft);color:var(--ui-danger)}
+ .hr-panel {padding:20px;margin-top:0}.hr-panel+.hr-panel{margin-top:20px}
+ .applying-box {text-align:left}
+ .applying-box>b {margin:0 0 8px;color:var(--ui-secondary);font-size:11px;font-weight:600}
+ .applying-list {justify-content:flex-start;gap:8px;flex-wrap:wrap}
+ .applying-list .include {display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 12px;margin:0;border:1px solid var(--ui-strong-line);border-radius:var(--ui-radius);background:white;color:var(--ui-text);font-size:12px;font-weight:400;box-shadow:none}
+ .applying-list .include:has(input:checked) {border-color:var(--ui-brand);background:var(--ui-brand-soft);color:var(--ui-brand)}
+ .applying-list .include input {margin:0;width:14px;height:14px}
+ .hr-name-links-section {margin-top:20px}.hr-name-links-section .hr-toolbar{margin-bottom:12px}.hr-name-links-section details{margin:0;padding:0;border:0;background:transparent}.hr-name-links-section summary{cursor:pointer;color:var(--ui-brand);font-size:12px;font-weight:600}
+ .hr-file-button.is-amount {background:#ebf3fc;border:1px solid #b4d6fa;color:#0c5a9e;border-radius:4px;font-size:10px;padding:4px 6px;box-shadow:none}
+ .hr-file-button.is-empty {background:transparent;border:1px dashed var(--ui-line);color:var(--ui-muted);border-radius:4px;font-size:10px;padding:4px 6px}
+ .hr-evidence-range {display:flex;align-items:end;gap:8px;flex-wrap:wrap;min-width:0}.hr-evidence-range label{min-width:0}.hr-evidence-range select{min-width:130px}
+ .hr-evidence-months {gap:8px}.hr-evidence-months label {border-radius:6px;border-color:var(--ui-line);background:white}
+ .hr-evidence-months label:has(input:checked){border-color:#b4d6fa;background:var(--ui-brand-soft)}
+ .hr-evidence-months small {color:var(--ui-secondary);font-size:11px}
+ .hr-upload-toolbar>span,.hr-bulk-guide,.hr-evidence-privacy,.hr-evidence-export-hint,.hr-evidence-selection-heading>span,.hr-evidence-period>span,.hr-evidence-empty {color:var(--ui-secondary)}
+ .hr-evidence-workflow {padding:16px}
+ .hr-evidence-selection {margin-top:16px;padding-top:16px;border-color:var(--ui-line)}
+ .hr-evidence-export {margin-top:16px;padding:16px;border-color:var(--ui-line);background:var(--ui-subtle)}
+ .hr-evidence-export-row {grid-template-columns:minmax(0,280px) auto;justify-content:start;gap:12px;min-width:0}
+ .hr-evidence-export-row>label {gap:4px}
+ .hr-evidence-export-row select {min-width:0;max-width:100%;min-height:36px;text-overflow:ellipsis}
+ .hr-evidence-export-row>button {min-height:36px}
+ .hr-evidence-export-hint {margin-top:8px}
+ .hr-original-preview,.hr-name-links {border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-subtle);padding:16px}
+ .finance-workspace {padding:20px}.finance-toolbar{margin-bottom:16px;top:0}.finance-toolbar strong{font-size:12px;font-weight:600}.finance-search{max-width:420px;font-size:12px}
+ .finance-search input{min-height:36px;border-radius:6px}
+ .finance-kpis,.finance-overview-kpis {gap:12px}.finance-kpis article,.finance-overview-kpis article{border:1px solid var(--ui-line);background:white;border-radius:8px;box-shadow:none}
+ .finance-contract-card,.finance-contract-detail {border-color:var(--ui-line);border-radius:8px;box-shadow:none}
+ .finance-section-head,.finance-contract-head {gap:12px;flex-wrap:wrap;align-items:center}
+ .finance-section-head h2,.finance-contract-head h2 {margin:0;font-size:20px}
+ .finance-section-head p {margin:4px 0 0}
+ .finance-evidence-list {gap:8px}.finance-evidence-list>div{border-color:var(--ui-line);border-radius:6px}
+ .finance-hint,.finance-overview-summary-meta,.finance-overview-disclosure summary strong b {color:var(--ui-secondary)}
+ .finance-contract-filter button.active {background:var(--ui-brand-soft);color:#0c5a9e}
+ .finance-badge.unpaid,.finance-badge.canceled {background:#ebebeb;color:var(--ui-secondary)}
+ .finance-badge.partial {background:var(--ui-warning-soft);color:var(--ui-warning)}
+ .settings-access {padding:20px}.settings-save-bar{top:0;box-shadow:none}.settings-owner{background:var(--ui-brand-soft);color:var(--ui-brand);border-radius:4px}
+ /* The labor editor gives vertical space to its monthly table; other headers keep their layout. */
+ .labor-workspace-header {position:relative;top:auto;z-index:auto;grid-template-columns:minmax(160px,360px) minmax(180px,280px) auto minmax(0,1fr);grid-template-areas:"project phase history actions" "summary summary summary summary" "budgets budgets budgets budgets";gap:8px;padding:0;margin:0 0 8px;align-items:center}
+ .labor-workspace-header>.project-picker {grid-area:project;width:100%;max-width:360px;align-self:center}
+ .labor-workspace-header>.project-picker label {max-width:none}
+ .labor-workspace-header>.project-picker select {height:36px;min-height:36px;margin:0;padding-block:6px}
+ .labor-workspace-header>.project-banner,.labor-workspace-header .project-banner-main {display:contents}
+ .labor-workspace-header>.project-banner .project-heading-button {grid-area:summary;display:flex;align-items:baseline;gap:16px;padding:4px 0;min-width:0}
+ .labor-workspace-header .project-summary-line {gap:8px}
+ .labor-workspace-header .project-summary-line+.project-summary-line {margin-top:0;flex:1;min-width:0}
+ .labor-workspace-header .project-summary-line p {margin:0;line-height:1.5}
+ .labor-workspace-header .project-name-line {flex:0 1 auto}
+ .labor-workspace-header .project-title-inline {gap:12px}
+ .labor-workspace-header .project-title-inline h2 {font-size:16px;line-height:24px}
+ .labor-workspace-header>.project-banner>.project-phase-picker {grid-area:phase;width:100%;max-width:280px;align-self:center}
+ .labor-workspace-header .project-inline-save {grid-area:actions;align-self:center;justify-self:end;gap:8px;padding-left:12px;border-left:1px solid var(--ui-line)}
+ .labor-workspace-header .project-inline-save>span {white-space:nowrap}
+ .labor-workspace-header>.revision-workspace-toolbar {grid-area:history;align-self:center;justify-self:start;justify-content:flex-start}
+ .labor-workspace-header .revision-trigger {min-height:32px;height:32px;padding:5px 10px;line-height:20px;font-size:12px;font-weight:500;border-color:var(--ui-line);background:var(--ui-subtle);color:var(--ui-secondary)}
+ .labor-workspace-header .revision-trigger:hover {background:var(--ui-hover);border-color:var(--ui-control-line);color:var(--ui-text)}
+ .labor-workspace-header>.revision-editable {grid-area:budgets}
+ .labor-workspace-header .labor-budget-grid {gap:8px}
+ .labor-workspace-header .budget {padding:12px}
+ .labor-workspace-header .budget-title,.labor-workspace-header .labor-execution-card>b {line-height:18px}
+ .labor-workspace-header .budget-values {gap:8px;margin:4px 0}
+ .labor-workspace-header .budget-values>label {grid-template-rows:auto 32px;gap:2px}
+ .labor-workspace-header .budget-values .budget-value input,.labor-workspace-header .budget-values .budget-value strong {height:32px;min-height:32px;padding:5px 8px}
+ .labor-workspace-header .budget .progress {margin:0 0 4px}
+ .labor-workspace-header .budget:not(.labor-execution-card)>div:last-child {margin:0;line-height:16px}
+ .labor-workspace-header .execution-rate-value {font-size:16px;line-height:24px;margin:4px 0}
+ .labor-workspace-header .labor-section-label {margin-top:8px;padding-top:8px;gap:8px;min-height:0}
+ @container budget-card (max-width:260px){.project-workspace-sticky .budget-values{grid-template-columns:minmax(0,1fr);gap:8px}}
+ @media(max-width:1100px){.project-workspace-sticky .labor-budget-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.labor-execution-card{grid-column:1/-1}}
+ @media(max-width:700px){.manual-save-bar{padding:12px;gap:12px}.manual-save-bar>div{width:100%}.manual-save-actions{width:100%;justify-content:flex-end}.project-workspace-sticky{position:relative;top:auto;gap:12px}.project-workspace-sticky .labor-budget-grid{grid-template-columns:minmax(0,1fr)}.labor-execution-card{grid-column:auto}.expense-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.project-inline-save{grid-column:1/-1;grid-row:3;width:100%;justify-content:space-between}.project-inline-save .manual-save-actions{width:auto}.project-banner{gap:12px;padding:12px}.project-workspace-sticky .project-banner>label{grid-column:1/-1;width:100%}.project-name-line{flex-wrap:wrap}.hr-panel,.finance-workspace,.settings-access{padding:16px}.hr-evidence-export-row{grid-template-columns:minmax(0,1fr)}.hr-evidence-export-row>button{width:100%}}
+ @media(max-width:1199px){.labor-workspace-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"project history" "summary summary" "phase actions" "budgets budgets"}.labor-workspace-header>.project-banner .project-heading-button{flex-direction:column;align-items:stretch;gap:4px}.labor-workspace-header .project-inline-save{width:auto}.labor-workspace-header .project-summary-line+.project-summary-line{flex:auto}}
+ @media(max-width:700px){.labor-workspace-header{gap:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"project history" "summary summary" "phase phase" "actions actions" "budgets budgets"}.labor-workspace-header>.project-banner>.project-phase-picker{max-width:none}.labor-workspace-header .project-inline-save{width:100%;justify-self:stretch;justify-content:space-between;padding:8px 0 0;border-left:0;border-top:1px solid var(--ui-line)}.labor-workspace-header .project-inline-save>span{white-space:normal}.labor-workspace-header .labor-section-label{align-items:flex-start;gap:4px}}
+}

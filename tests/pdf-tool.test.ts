@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {loadPdfTool,PDF_TOOL_UNAVAILABLE} from '../app/hr/pdf-tool.ts';
+test('a missing PDF module gives one private-data-free recovery message without retries or document handling',async()=>{let calls=0;await assert.rejects(loadPdfTool(async()=>{calls++;throw Error('Fixture import failure');}),(error:Error)=>error.message===PDF_TOOL_UNAVAILABLE);assert.equal(calls,1);});
+test('an available PDF module is passed through unchanged',async()=>{const library={version:'fixture'};assert.equal(await loadPdfTool(async()=>library),library);});

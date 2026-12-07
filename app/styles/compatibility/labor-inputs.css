@@ -1,0 +1,32 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .labor-month-head small {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .labor-month-head .check {
+    padding: 2px;
+    background: #fff;
+    border-radius: 3px;
+  }
+  .header-actions > .primary {
+    display: none;
+  }
+  main:has(.nav-groups > div:first-child > button:first-of-type.active)
+    .header-actions
+    > .primary {
+    display: inline-block;
+  }
+}
+@layer binder-legacy-priority {
+  .youth-cell {
+    background: #fff9d8;
+  }
+  .labor-month-head small {
+    display: grid;
+    margin-top: 5px;
+  }
+  .labor-month-head .check {
+    font-size: 8px;
+  }
+}

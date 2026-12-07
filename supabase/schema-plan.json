@@ -1,0 +1,29 @@
+{
+  "purpose": "Fresh isolated database baseline only. Compare the live migration ledger before any existing database change.",
+  "baselineOrder": [
+    "20260814_binder_core.sql",
+    "20260821_owner_access_management.sql",
+    "20260821_owner_access_deletion.sql",
+    "20261027_hr_insurance.sql",
+    "20261027_hr_profiles.sql",
+    "20261027_hr_labor_read.sql",
+    "20261028_hr_insurance_usability.sql",
+    "20261028_hr_retirement_automatic.sql",
+    "20261029_hr_insurance_name_links.sql",
+    "20261029_hr_insurance_excluded_names.sql",
+    "20261029_hr_personal_health_amounts.sql",
+    "20261029_hr_normal_month_forecast.sql",
+    "20261030_finance.sql",
+    "20261102_environment_identity.sql",
+    "20261103_rpc_conflict_status.sql",
+    "20261109_connection_health.sql",
+    "20261110_legacy_exemption_bridge.sql",
+    "20261110_schema_revisions.sql",
+    "20261123_workspace_save_boundary.sql",
+    "20261125_workspace_guard_performance.sql",
+    "20261203_workspace_history_streaming.sql"
+  ],
+  "proposedIncrementalMigration": "20261102_environment_identity.sql",
+  "proposedIncrementalMigrations": ["20261102_environment_identity.sql", "20261103_rpc_conflict_status.sql", "20261109_connection_health.sql", "20261110_legacy_exemption_bridge.sql", "20261110_schema_revisions.sql", "20261123_workspace_save_boundary.sql", "20261125_workspace_guard_performance.sql", "20261203_workspace_history_streaming.sql"],
+  "automaticApply": false
+}

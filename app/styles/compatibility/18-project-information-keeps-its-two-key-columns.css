@@ -1,0 +1,37 @@
+@layer binder-legacy {
+  /* Project information keeps its two key columns and header visible in both axes. */
+  .project-info-v5 .table-wrap {
+    position: relative;
+    max-height: clamp(360px, calc(100dvh - 230px), 760px);
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .project-info-v5 thead tr:first-child > th {
+    top: 0;
+    height: 31px;
+  }
+  .project-info-v5 thead .sub-header > th {
+    top: 31px;
+    height: 28px;
+  }
+  .project-info-v5 tbody > tr > td:first-child,
+  .project-info-v5 tbody > tr > td:nth-child(2) {
+    z-index: 35;
+  }
+  .project-info-v5 tbody > tr > td:first-child {
+    left: 0;
+  }
+  .project-info-v5 tbody > tr > td:nth-child(2) {
+    left: var(--project-status-width);
+  }
+  .project-info-v5 thead tr:first-child > th:first-child {
+    left: 0;
+  }
+  .project-info-v5 thead tr:first-child > th:nth-child(2) {
+    left: var(--project-status-width);
+  }
+  .project-info-v5 tbody > tr > td:nth-child(2),
+  .project-info-v5 thead tr:first-child > th:nth-child(2) {
+    box-shadow: 5px 0 7px -7px #29495780;
+  }
+}

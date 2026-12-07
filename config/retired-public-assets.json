@@ -1,0 +1,8 @@
+{
+  "reason": "Legacy assets remain in the checkout but are excluded without opening or copying their contents.",
+  "paths": [
+    "favicon.svg", "file.svg", "globe.svg", "window.svg",
+    "og-v2.png", "og-v3.png", "og-v4.png", "og-v5.png", "og.png",
+    "templates/researcher-blue.xlsx"
+  ]
+}

@@ -1,0 +1,12 @@
+@layer binder-legacy-priority {
+  /* The real table header group stays in the same table and scroll container as its body. */
+  .resizable-timeline .year-row th {
+    background: #dfeef3;
+  }
+  @media (max-width: 700px) {
+    .project-picker label {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}

@@ -1,0 +1,17 @@
+@layer binder-legacy-priority {
+  /* Resizable timeline columns override the older fixed-width rules. */
+  .labor-grid .timeline-wrap {
+    overflow-x: auto;
+  }
+  .labor-grid .resizable-timeline {
+    width: max(100%, var(--timeline-table-width));
+    min-width: var(--timeline-table-width);
+    max-width: none;
+  }
+  .labor-grid .resizable-timeline th,
+  .labor-grid .resizable-timeline td {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}

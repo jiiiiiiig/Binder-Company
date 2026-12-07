@@ -1,0 +1,152 @@
+@layer binder-legacy {
+  /* Owner-only access management. */
+  .access-admin {
+    display: block;
+  }
+  .access-save-bar {
+    margin: 0 0 16px;
+  }
+  .access-add-card {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.2fr) minmax(130px, 0.8fr) minmax(
+        230px,
+        1.25fr
+      ) minmax(130px, 0.7fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border: 1px solid #dce7eb;
+    border-radius: 11px;
+    background: #f7fafb;
+  }
+  .access-add-card > div {
+    align-self: center;
+  }
+  .access-add-card strong,
+  .access-add-card small {
+    display: block;
+  }
+  .access-add-card small {
+    margin-top: 5px;
+    color: #74868e;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .access-add-card label {
+    color: #617780;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .access-add-card input,
+  .access-add-card select,
+  .access-table input,
+  .access-table select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 5px;
+    border: 1px solid #d4e0e5;
+    border-radius: 7px;
+    background: #fff;
+    padding: 9px 10px;
+    outline: none;
+  }
+  .access-add-card input:focus,
+  .access-add-card select:focus,
+  .access-table input:focus,
+  .access-table select:focus {
+    border-color: #78adc0;
+    box-shadow: 0 0 0 2px #78adc025;
+  }
+  .access-message {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #edf7fa;
+    color: #315f71;
+    font-size: 12px;
+  }
+  .access-table {
+    min-width: 720px;
+    table-layout: fixed;
+  }
+  .access-table th,
+  .access-table td {
+    height: 48px;
+    padding: 6px 9px;
+  }
+  .access-table th:nth-child(1) {
+    width: 22%;
+  }
+  .access-table th:nth-child(2) {
+    width: 36%;
+  }
+  .access-table th:nth-child(3) {
+    width: 22%;
+  }
+  .access-table th:nth-child(4) {
+    width: 20%;
+  }
+  .access-table td:nth-child(2) {
+    text-align: left;
+  }
+  .access-table td:nth-child(2) > strong,
+  .access-table td:nth-child(2) > small {
+    display: block;
+  }
+  .access-table td:nth-child(2) > small {
+    margin-top: 4px;
+    color: #538097;
+    font-size: 9px;
+  }
+  .access-table input,
+  .access-table select {
+    margin: 0;
+  }
+  .access-table .inactive-access {
+    background: #f0f2f3;
+    color: #87949a;
+  }
+  .access-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    color: #536e79;
+    font-size: 11px;
+  }
+  .access-switch input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+  }
+  .access-help {
+    margin: 12px 0 0;
+    color: #71858e;
+    font-size: 11px;
+  }
+  .access-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  @media (max-width: 900px) {
+    .access-add-card {
+      grid-template-columns: 1fr 1fr;
+    }
+    .access-add-card > div {
+      grid-column: 1/-1;
+    }
+    .access-add-card > button {
+      min-height: 39px;
+    }
+  }
+  @media (max-width: 560px) {
+    .access-add-card {
+      grid-template-columns: 1fr;
+    }
+    .access-add-card > div {
+      grid-column: auto;
+    }
+  }
+}

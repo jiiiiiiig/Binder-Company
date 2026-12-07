@@ -1,0 +1,16 @@
+-- Explicit approval required. Execute only in the original Binder project.
+-- First create this new login in the provider's role-password form after approval.
+-- Passwords never belong in the SQL editor, saved queries, logs or this file.
+-- Refuse an existing or unexpectedly privileged role; never reset its password.
+begin;
+do $$ begin
+ if not exists(select 1 from pg_roles where rolname='binder_backup_reader'
+  and rolcanlogin and rolbypassrls and not rolsuper and not rolcreaterole
+  and not rolcreatedb and not rolreplication)
+ then raise exception 'backup-role-scope-not-verified';end if;
+end $$;
+grant pg_read_all_data to binder_backup_reader;
+alter role binder_backup_reader connection limit 1;
+alter role binder_backup_reader set default_transaction_read_only = on;
+commit;
+select true as backup_connection_created;

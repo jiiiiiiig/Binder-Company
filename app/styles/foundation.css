@@ -1,0 +1,28 @@
+@layer binder-foundation {
+ html {color-scheme:light;scroll-padding-top:16px}
+ body {margin:0;background:var(--ui-canvas);color:var(--ui-text);font-family:var(--ui-font);font-size:14px;line-height:1.5}
+ *,*::before,*::after {box-sizing:border-box}
+ button,input,select,textarea {font:inherit;color:inherit}
+ button {cursor:pointer;touch-action:manipulation}
+ button:disabled {cursor:default}
+ a {color:var(--ui-brand)}
+ h1,h2,h3,h4 {font-weight:600;letter-spacing:-.025em}
+ h2 {font-size:20px}h3 {font-size:16px}
+ small {line-height:1.5}
+ :focus-visible {outline:2px solid var(--ui-focus);outline-offset:2px}
+ section {min-width:0;max-width:100%;padding:20px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-panel);background:var(--ui-surface);box-shadow:var(--ui-shadow)}
+ section+section {margin-top:20px}
+ .workspace-loading {display:flex;align-items:center;gap:12px;min-height:160px;padding:28px;border:1px solid var(--ui-line);border-radius:10px;background:white;color:var(--ui-secondary);font-size:13px}
+ .workspace-loading>span {width:18px;height:18px;border:2px solid var(--ui-line);border-top-color:var(--ui-brand);border-radius:50%;animation:workspace-loading-spin 1s linear infinite}
+ .binder-workspace[aria-busy="true"]>section,.binder-workspace[aria-busy="true"]>.manual-save-bar {display:none}
+ @keyframes workspace-loading-spin {to{transform:rotate(360deg)}}
+ .section-head,.hr-toolbar {gap:16px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+ .section-head h2,.hr-toolbar h2 {font-size:20px;margin:0 0 4px;font-weight:600}
+ .section-head p,.hr-toolbar p {margin:0;color:var(--ui-secondary);font-size:12px;line-height:1.65}
+ .formula-note,.hr-notice {color:var(--ui-secondary);background:var(--ui-subtle);border-radius:var(--ui-radius);font-size:12px;line-height:1.7}
+ .danger,.finance-error,.hr-error {color:var(--ui-danger)}
+ .hr-error,.auth-error,.finance-error[role="alert"] {background:var(--ui-danger-soft);border-color:#eec8cc;border-radius:var(--ui-radius);padding:10px 12px;overflow-wrap:anywhere}
+ .hr-message,.finance-message,.settings-message {color:#0c5a9e;background:var(--ui-brand-soft);border-radius:var(--ui-radius);padding:10px 12px;font-size:12px;line-height:1.65}
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms;transition-duration:.01ms;scroll-behavior:auto}}
+ @media(forced-colors:active){button,input,select,textarea{border:1px solid ButtonText}.active,[aria-current="page"]{outline:2px solid Highlight}}
+}

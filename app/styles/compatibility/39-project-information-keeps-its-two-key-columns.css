@@ -1,0 +1,25 @@
+@layer binder-legacy-priority {
+  /* Project information keeps its two key columns and header visible in both axes. */
+  .project-info-v5 .table-wrap {
+    overflow: auto;
+  }
+  .project-info-v5 thead tr:first-child > th {
+    position: sticky;
+    z-index: 42;
+    background: #f3f8fa;
+  }
+  .project-info-v5 thead .sub-header > th {
+    position: sticky;
+    z-index: 41;
+    background: #f3f8fa;
+  }
+  .project-info-v5 tbody > tr > td:first-child,
+  .project-info-v5 tbody > tr > td:nth-child(2) {
+    position: sticky;
+    background: #fff;
+  }
+  .project-info-v5 thead tr:first-child > th:first-child,
+  .project-info-v5 thead tr:first-child > th:nth-child(2) {
+    z-index: 48;
+  }
+}

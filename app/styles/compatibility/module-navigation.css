@@ -1,0 +1,50 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .binder-modules {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .binder-modules a {
+    display: block;
+    padding: 10px 17px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  .binder-modules a:hover {
+    background: #edf4f7;
+    color: var(--blue);
+  }
+  .binder-modules a.active {
+    background: var(--blue);
+    color: #fff;
+  }
+  .binder-modules a:focus-visible {
+    outline: 3px solid #86bdd2;
+    outline-offset: 2px;
+  }
+  .binder-modules a.binder-global-settings {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 13px;
+  }
+  @media (max-width: 480px) {
+    .binder-modules {
+      gap: 4px;
+    }
+    .binder-modules a {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+  }
+}
+@layer binder-legacy-priority {
+}

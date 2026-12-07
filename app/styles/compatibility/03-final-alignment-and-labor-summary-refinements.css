@@ -1,0 +1,55 @@
+@layer binder-legacy {
+  /* Final alignment and labor summary refinements. */
+  .budget-title {
+    display: block;
+    font-size: 12px;
+    color: #526b76;
+  }
+  .budget-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0 12px;
+  }
+  .budget-values label {
+    min-width: 0;
+  }
+  .budget-values span {
+    display: block;
+    color: #75848d;
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
+  .budget-values input,
+  .budget-values strong {
+    display: inline-block;
+    width: calc(100% - 18px);
+    background: transparent;
+    line-height: 1.2;
+    text-align: right;
+  }
+  .budget-values em {
+    font-style: normal;
+    font-size: 11px;
+    color: #75848d;
+  }
+  .labor-execution-card > b {
+    font-size: 12px;
+    color: #526b76;
+  }
+  .execution-rate-value {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 20px 0 15px;
+  }
+  .labor-section-head h3 {
+    letter-spacing: -0.03em;
+  }
+  .labor-grid table {
+    table-layout: fixed;
+    min-width: 3944px;
+  }
+  .labor-grid .kind {
+    max-width: 76px;
+  }
+}

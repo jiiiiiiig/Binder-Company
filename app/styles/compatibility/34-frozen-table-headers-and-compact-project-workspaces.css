@@ -1,0 +1,31 @@
+@layer binder-legacy-priority {
+  /* Frozen table headers and compact project workspaces. */
+  .timeline-salary,
+  .timeline-rates,
+  .timeline-labor {
+    overflow: auto;
+  }
+  .resizable-timeline thead th {
+    background: #f3f8fa;
+  }
+  .resizable-timeline thead .timeline-sticky-first,
+  .resizable-timeline thead .labor-sticky-kind,
+  .resizable-timeline thead .labor-sticky-person {
+    z-index: 31;
+  }
+  .expense-grid-scroll {
+    overflow: auto;
+  }
+
+  .project-workspace-sticky {
+    top: 8px;
+    z-index: 60;
+  }
+  .project-workspace-sticky .project-banner > label {
+    font-size: 10px;
+  }
+  .project-workspace-sticky .budget-values input,
+  .project-workspace-sticky .budget-values strong {
+    font-size: 13px;
+  }
+}

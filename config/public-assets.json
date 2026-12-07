@@ -1,0 +1,19 @@
+{
+  "reviewedSha256": {
+    "binder-mark.svg": "1a3282985b854568e0f6fd9c5f20e06828e9ff419824a87383b793762e2001ec",
+    "templates/researcher-clean.xlsx": "e5711c71bf4ccb49b4100b159ddd9c4f3963d979a848a9f43eb296026ae7e623",
+    "ocr/v7/worker.min.js": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+    "ocr/v7/TESSERACT-LICENSE.txt": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+    "ocr/v7/CORE-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "ocr/v7/core/tesseract-core.wasm.js": "0bc6ce3e5fbbd0cd89706cf2fd70960e3372f4f01ee24265b26990808aaeb286",
+    "ocr/v7/core/tesseract-core-lstm.wasm.js": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
+    "ocr/v7/core/tesseract-core-simd.wasm.js": "6b61ef4e911b5cf57e656bbfe983d6e2b3711a02dd164154ddda064566e8e09d",
+    "ocr/v7/core/tesseract-core-simd-lstm.wasm.js": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38",
+    "ocr/v7/core/tesseract-core-relaxedsimd.wasm.js": "843074aa5bad1cc6421b74a86201768ced9f244795e4d81435435a61a40ce535",
+    "ocr/v7/core/tesseract-core-relaxedsimd-lstm.wasm.js": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3",
+    "ocr/v7/lang/kor.traineddata.gz": "78c21276ab14c9bb734d83be1055d9fe5469a4e7e977c51ad385be5737e61126",
+    "ocr/v7/lang/eng.traineddata.gz": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+    "binder-logo.png": "0eab079948fd9a5838206dfda8c252cefe99559f493c865d4187ac744df532f5"
+  },
+  "provenance": "Reviewed blank form: repository reference geometry/styles retained; all data cells and project header cleared; no original shared strings or metadata carried. Binder logo PNG: generated locally from a Segoe UI Bold B on the existing blue rounded mark; contains no company data or metadata."
+}

@@ -1,0 +1,367 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .nav-groups {
+    margin-bottom: 24px;
+  }
+  .nav-groups > div > span {
+    letter-spacing: 0.06em;
+  }
+  .salary-total th,
+  .salary-total td {
+    font-weight: 900;
+  }
+  .analysis-title th,
+  .analysis-title td {
+    text-align: left;
+  }
+  .analysis-title td {
+    font-size: 11px;
+  }
+  .analysis-title ~ tr th,
+  .analysis-title ~ tr td {
+    font-size: 11px;
+    background: #fbfcfc;
+  }
+  .salary-tools {
+    flex-wrap: wrap;
+  }
+  .labor-month-head {
+    display: block;
+    width: 104px;
+  }
+  .labor-month-head .check {
+    width: 100%;
+    white-space: nowrap;
+  }
+  .labor-month-head .check i {
+    flex: 0 0 15px;
+  }
+  .rate-cell {
+    position: relative;
+    min-width: 104px;
+  }
+  .month-exclude {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    border: 1px solid #c9d5da;
+    border-radius: 3px;
+    background: transparent;
+    color: #89979d;
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .month-exclude.on {
+    background: #aeb8bd;
+    color: white;
+  }
+  .kind {
+    background: transparent;
+  }
+  .expense-v5 table {
+    table-layout: fixed;
+    min-width: 1060px;
+  }
+  .expense-v5 .col-category {
+    width: 105px;
+  }
+  .expense-v5 .col-title {
+    width: 280px;
+  }
+  .expense-v5 .col-money {
+    width: 125px;
+  }
+  .expense-v5 .col-check {
+    width: 62px;
+  }
+  .expense-v5 .col-memo {
+    width: 210px;
+  }
+  .expense-v5 .col-delete {
+    width: 58px;
+  }
+  .expense-v5 tbody + tbody tr:first-child > * {
+    border-top: 3px solid #c8d9e0;
+  }
+  .expense-v5 th {
+    vertical-align: middle;
+  }
+  .tiny-add {
+    display: block;
+    margin: 8px auto 0;
+    border: 1px solid #c9dbe2;
+    background: #fff;
+    color: #397b96;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+  .expense-v5 .category-total td {
+    height: 42px;
+  }
+  .expense-v5 .category-total td:nth-last-child(-n + 4) {
+    background: #edf5f7;
+  }
+  .row-delete {
+    font-size: 13px;
+  }
+  .memo-preview {
+    max-width: 100%;
+    width: 100%;
+    text-align: left;
+  }
+  .expense-v5 input {
+    min-width: 0;
+  }
+  .expense-v5 td,
+  .expense-v5 th {
+    overflow: hidden;
+  }
+  .project-info-v5 th {
+    position: relative;
+  }
+  .resize-handle {
+    position: absolute;
+    right: -3px;
+    top: 0;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 5;
+  }
+  .single-check {
+    align-items: center;
+    gap: 8px;
+  }
+  @media (max-width: 800px) {
+    .nav-groups > div {
+      min-width: max-content;
+    }
+    .salary-tools {
+      justify-content: flex-end;
+    }
+  }
+  .s-수행완료 {
+    background: #e7eaec;
+    color: #69777e;
+  }
+
+  /* v8 detail refinements */
+  .applying-box {
+    text-align: center;
+  }
+  .applying-box > b {
+    display: block;
+    margin-bottom: 6px;
+    color: #7a681c;
+    font-size: 11px;
+  }
+  .expense-v5 table {
+    min-width: 1060px;
+  }
+  .expense-v5 input {
+    min-width: 0;
+  }
+  .expense-v5 tbody:first-of-type tr:first-child {
+    font-weight: 900;
+  }
+  .expense-execution-graph {
+    margin-top: 16px;
+    border: 1px solid #dce6ea;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fbfcfc;
+  }
+  .expense-execution-graph > div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 9px;
+  }
+  .expense-execution-graph > span {
+    display: block;
+    height: 9px;
+    background: #e6ecef;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .expense-execution-graph i {
+    display: block;
+    height: 100%;
+    background: #6ba9bf;
+    border-radius: 8px;
+  }
+}
+@layer binder-legacy-priority {
+  .nav-groups {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .nav-groups > div {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 24px 8px 5px;
+    border: 1px solid #d6e2e7;
+    border-radius: 10px;
+    background: #fff;
+    position: relative;
+  }
+  .nav-groups > div > span {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    right: auto;
+    transform: none;
+    background: transparent;
+    padding: 0;
+    color: #71838b;
+    font-size: 10px;
+  }
+  .nav-groups button {
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 0;
+  }
+  .nav-groups button.active {
+    background: #dceff6;
+    color: #2d708a;
+  }
+  .header-actions > .primary {
+    display: none;
+  }
+  .salary-total th,
+  .salary-total td {
+    background: #edf5f7;
+    border-top: 2px solid #bdd7e1;
+  }
+  .analysis-title th,
+  .analysis-title td {
+    height: 38px;
+    background: #f8fafb;
+    color: #617680;
+  }
+  .analysis-title ~ tr th,
+  .analysis-title ~ tr td {
+    height: 38px;
+  }
+  .labor-month-head small {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .labor-month-head .check {
+    background: transparent;
+    margin: 0;
+  }
+  .rate-cell.disabled {
+    background: #e9edef;
+  }
+  .muted-person {
+    background: transparent;
+    color: #7a8387;
+    padding: 4px 2px;
+  }
+  .youth-cell {
+    background: inherit;
+  }
+  .row-delete {
+    padding: 3px 5px;
+    background: #e9edef;
+    color: #68777e;
+  }
+  .project-info-v5 table {
+    table-layout: fixed;
+  }
+  .project-info-v5 td {
+    white-space: pre-wrap;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .project-info-v5 .sub-header th {
+    border-top: 0;
+  }
+  .single-check {
+    display: flex;
+  }
+  .single-check input {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+  }
+  @media (max-width: 800px) {
+    .nav-groups {
+      overflow: auto;
+      flex-wrap: nowrap;
+    }
+  }
+
+  /* v8 detail refinements */
+  .nav-groups > div > span {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .nav-groups > div > span:before,
+  .nav-groups > div > span:after {
+    display: none;
+    content: none;
+  }
+  .hover-note:hover:after {
+    display: none;
+  }
+  .project-info-v5 .table-wrap {
+    overflow: visible auto;
+  }
+  .project-info-v5 td {
+    overflow: visible;
+  }
+  .applying-list {
+    justify-content: center;
+  }
+  .expense-v5 table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .expense-v5 .col-category {
+    width: 10%;
+  }
+  .expense-v5 .col-title {
+    width: 27%;
+  }
+  .expense-v5 .col-money {
+    width: 12%;
+  }
+  .expense-v5 .col-check {
+    width: 6%;
+  }
+  .expense-v5 .col-memo {
+    width: 21%;
+  }
+  .expense-v5 .col-delete {
+    width: 6%;
+  }
+  .expense-v5 input {
+    text-align: right;
+  }
+  .expense-v5 td:nth-child(2),
+  .expense-v5 td:nth-child(2) input,
+  .expense-v5 .memo-preview {
+    text-align: left;
+  }
+  .expense-v5 .category-total td,
+  .expense-v5 .direct-total th,
+  .expense-v5 .grand th {
+    text-align: center;
+  }
+  .expense-v5 .category-total td:nth-child(3),
+  .expense-v5 .category-total td:nth-child(4),
+  .expense-v5 .direct-total td,
+  .expense-v5 .grand td {
+    text-align: right;
+  }
+}

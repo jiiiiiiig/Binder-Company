@@ -1,0 +1,16 @@
+{
+  "reference": "public/templates/researcher-blue.xlsx",
+  "output": "public/templates/researcher-clean.xlsx",
+  "outputSha256": "e5711c71bf4ccb49b4100b159ddd9c4f3963d979a848a9f43eb296026ae7e623",
+  "originalStylesSha256": "3f1b486d35261a19686a2b64c5a6346eb179badb131f07aada0645c5f01bcfa5",
+  "stylesPreservedByteForByte": true,
+  "geometrySha256": "1fd89591c1d234e69006cbef78f3a6b25a3e6a1ffce5a687ed86c922a98dd6ca",
+  "geometryPreserved": true,
+  "originalDataCellsPreserved": false,
+  "projectHeaderCleared": true,
+  "originalSharedStringsIncluded": false,
+  "formLabelCount": 54,
+  "externalLinks": false,
+  "companyFilesOrOperatingDataRead": false,
+  "valuesWithheld": true
+}

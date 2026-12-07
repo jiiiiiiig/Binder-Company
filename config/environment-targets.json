@@ -1,0 +1,19 @@
+{
+  "demo": {
+    "origin": "",
+    "projectRef": "",
+    "workerName": "",
+    "timelineStartYear": 2026
+  },
+  "preview": {
+    "origin": "",
+    "projectRef": "",
+    "workerName": ""
+  },
+  "production": {
+    "origin": "",
+    "projectRef": "",
+    "workerName": "",
+    "timelineStartYear": 2024
+  }
+}

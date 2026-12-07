@@ -1,0 +1,50 @@
+@layer binder-legacy-priority {
+  /* Expense table: canonical eight-column grid. */
+  .expense-grid-v8 .detail-cell,
+  .expense-grid-v8 .memo-cell {
+    text-align: left;
+  }
+  .expense-grid-v8 .money-entry-cell,
+  .expense-grid-v8 .money-cell {
+    text-align: right;
+  }
+  .expense-grid-v8 .center-cell,
+  .expense-grid-v8 .category-name-cell,
+  .expense-grid-v8 .summary-name {
+    text-align: center;
+  }
+  .expense-grid-v8 .detail-input {
+    text-align: left;
+  }
+  .expense-grid-v8 .money-input-v8 {
+    text-align: right;
+  }
+  .category-merged {
+    text-align: center;
+    vertical-align: middle;
+  }
+  .expense-check {
+    display: inline-flex;
+    margin: 0;
+    font-size: 9px;
+    color: #697b84;
+  }
+  .category-summary .summary-label,
+  .direct-summary .summary-label,
+  .grand-summary .summary-label {
+    text-align: center;
+  }
+  .category-summary .money-cell,
+  .direct-summary .money-cell,
+  .grand-summary .money-cell {
+    text-align: right;
+  }
+  .total-label-row th,
+  .total-label-row td {
+    height: 30px;
+    background: #f5f8f9;
+    color: #637982;
+    font-size: 10px;
+    text-align: center;
+  }
+}

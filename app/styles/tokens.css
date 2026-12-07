@@ -1,0 +1,12 @@
+@layer binder-foundation {
+ :root {
+  --ui-font:"Segoe UI Variable","Segoe UI",Pretendard,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;
+  --ui-canvas:#f5f5f5;--ui-surface:#fff;--ui-subtle:#fafafa;--ui-hover:#f0f0f0;
+  --ui-text:#242424;--ui-secondary:#616161;--ui-muted:#616161;--ui-line:#e0e0e0;--ui-strong-line:#d1d1d1;--ui-control-line:#858585;
+  --ui-brand:#0f6cbd;--ui-brand-hover:#115ea3;--ui-brand-soft:#ebf3fc;--ui-focus:#0f6cbd;
+  --ui-success:#107c10;--ui-success-soft:#f1faf1;--ui-warning:#8a5700;--ui-warning-soft:#fff8e5;--ui-danger:#b10e1c;--ui-danger-soft:#fdf3f4;
+  --ui-radius:6px;--ui-radius-panel:10px;--ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-6:24px;
+  --ui-control:36px;--ui-row:36px;--ui-sidebar:224px;--ui-shadow:0 2px 8px #0000000a;--ui-shadow-dialog:0 16px 64px #00000024;
+  --ink:var(--ui-text);--muted:var(--ui-muted);--line:var(--ui-line);--blue:var(--ui-brand);--paper:var(--ui-canvas);--white:var(--ui-surface);--sky:var(--ui-brand-soft);--sky-2:#b4d6fa;
+ }
+}

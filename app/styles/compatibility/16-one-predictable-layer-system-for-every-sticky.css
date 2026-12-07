@@ -1,0 +1,74 @@
+@layer binder-legacy {
+  /* One predictable layer system for every sticky surface, dialog and side panel. */
+  :root {
+    --layer-page: 0;
+    --layer-table-sticky: 30;
+    --layer-workspace-sticky: 60;
+    --layer-overlay: 1000;
+    --layer-overlay-content: 1;
+  }
+  .modal-backdrop,
+  .activity-backdrop {
+    isolation: isolate;
+  }
+  .modal,
+  .activity-panel {
+    position: relative;
+    z-index: var(--layer-overlay-content);
+  }
+  .overlay-dismiss {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
+  }
+  body.overlay-open {
+    overflow: hidden;
+  }
+  .rate-detail-popup {
+    display: grid;
+    gap: 7px;
+  }
+  .rate-detail-popup > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 9px;
+    border-bottom: 1px solid #e4ebee;
+    padding: 9px 2px;
+  }
+  .rate-detail-popup > div > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rate-detail-popup > div > b {
+    min-width: 58px;
+    text-align: right;
+  }
+  .rate-detail-popup > p {
+    margin: 4px 0;
+    color: #75848d;
+    text-align: center;
+  }
+  .rate-detail-popup footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 5px;
+    border-radius: 8px;
+    background: #eef5f7;
+    padding: 10px;
+    color: #536f7a;
+    font-size: 11px;
+  }
+  .rate-detail-popup footer b {
+    margin-left: 4px;
+    color: #274b59;
+  }
+}

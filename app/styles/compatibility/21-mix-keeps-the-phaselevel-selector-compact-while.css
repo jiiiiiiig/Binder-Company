@@ -1,0 +1,63 @@
+@layer binder-legacy {
+  /* MIX keeps the phase-level selector compact while exposing one unambiguous kind per month. */
+  .layout-labor .kind.MIX {
+    border-color: #91a8b2;
+    background: #eef3f5;
+    color: #425b66;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .layout-labor .rate-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 21px;
+    line-height: 1;
+  }
+  .layout-labor .rate-main > span {
+    font-size: 8px;
+    color: #71828a;
+  }
+  .layout-labor .rate-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 13px;
+    line-height: 1;
+  }
+  .layout-labor .rate-meta > small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .layout-labor .rate-meta.has-month-kind {
+    justify-content: space-between;
+  }
+  .layout-labor .month-kind {
+    flex: 0 0 39px;
+    width: 39px;
+    height: 14px;
+    margin: 0;
+    border: 1px solid #b7ccd5;
+    border-radius: 4px;
+    background: #eef7fa;
+    padding: 0 1px;
+    color: #2f7189;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 12px;
+    text-align: center;
+    outline: none;
+  }
+  .layout-labor .month-kind.현물 {
+    border-color: #c7c4d9;
+    background: #f2f1f7;
+    color: #665f86;
+  }
+  .layout-labor .month-kind:focus-visible {
+    box-shadow: 0 0 0 2px #72abc155;
+  }
+}

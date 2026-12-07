@@ -1,0 +1,14 @@
+[
+ {"id":"SYNTHETIC_EMPLOYEE","name":"민준","documentName":"김민준"},
+ {"id":"demo-person-02","name":"강서윤","documentName":"강서윤"},
+ {"id":"demo-person-03","name":"고도현","documentName":"고도현"},
+ {"id":"demo-person-04","name":"권하린","documentName":"권하린"},
+ {"id":"demo-person-05","name":"남지우","documentName":"남지우"},
+ {"id":"demo-person-06","name":"류시온","documentName":"류시온"},
+ {"id":"demo-person-07","name":"문예준","documentName":"문예준"},
+ {"id":"demo-person-08","name":"박서후","documentName":"박서후"},
+ {"id":"demo-person-09","name":"오다은","documentName":"오다은"},
+ {"id":"demo-person-10","name":"윤채원","documentName":"윤채원"},
+ {"id":"demo-person-11","name":"이로운","documentName":"이로운"},
+ {"id":"demo-person-12","name":"최유나","documentName":"최유나"}
+]

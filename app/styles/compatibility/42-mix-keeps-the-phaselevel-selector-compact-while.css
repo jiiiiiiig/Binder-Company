@@ -1,0 +1,11 @@
+@layer binder-legacy-priority {
+  /* MIX keeps the phase-level selector compact while exposing one unambiguous kind per month. */
+  .layout-labor .rate-main > input {
+    width: 42px;
+    padding: 0 1px;
+  }
+  .layout-labor .rate-meta > small {
+    display: block;
+    margin: 0;
+  }
+}

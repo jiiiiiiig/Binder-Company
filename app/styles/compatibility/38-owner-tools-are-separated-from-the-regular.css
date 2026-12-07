@@ -1,0 +1,14 @@
+@layer binder-legacy-priority {
+  /* Owner tools are separated from the regular left-aligned menu groups. */
+  .nav-groups > .access-nav-group {
+    margin-left: auto;
+  }
+  @media (max-width: 700px) {
+    .project-workspace-sticky {
+      top: 4px;
+    }
+    .nav-groups > .access-nav-group {
+      margin-left: 0;
+    }
+  }
+}

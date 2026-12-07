@@ -1,0 +1,8 @@
+@layer binder-legacy {
+  /* The real table header group stays in the same table and scroll container as its body. */
+  @media (max-width: 700px) {
+    .project-info-v5 .table-wrap {
+      max-height: calc(100dvh - 190px);
+    }
+  }
+}

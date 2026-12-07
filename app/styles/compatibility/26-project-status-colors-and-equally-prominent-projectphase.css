@@ -1,0 +1,7 @@
+@layer binder-legacy-priority {
+  /* Project status colors and equally prominent project/phase selectors. */
+  .project-picker label {
+    font-size: 13px;
+    color: #496875;
+  }
+}

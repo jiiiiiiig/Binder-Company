@@ -1,0 +1,209 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .nav-groups {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .nav-groups > div {
+    border-radius: 9px;
+    position: relative;
+  }
+  .nav-groups > div > span {
+    transform: translateX(-50%);
+    background: #f5f8f9;
+    white-space: nowrap;
+  }
+  .project-heading-button {
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 0;
+  }
+  .project-heading-button:hover h2 {
+    text-decoration: underline;
+    color: #397b96;
+  }
+  .project-info-v5 table {
+    min-width: 2550px;
+    table-layout: fixed;
+  }
+  .project-info-v5 th,
+  .project-info-v5 td {
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    min-width: 90px;
+  }
+  .project-info-v5 .sub-header th {
+    height: 28px;
+  }
+  .alias-link {
+    border: 0;
+    background: #dceff6;
+    color: #286e89;
+    font-weight: 900;
+    border-radius: 5px;
+    padding: 6px;
+  }
+  .hover-note {
+    position: relative;
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+  .hover-note:hover:after {
+    content: attr(data-note);
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(100% + 7px);
+    transform: translateX(-50%);
+    width: 220px;
+    white-space: normal;
+    background: #263942;
+    color: white;
+    padding: 10px;
+    border-radius: 7px;
+    box-shadow: 0 8px 24px #2238;
+  }
+  .project-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .project-form label {
+    font-size: 11px;
+    color: #6f8189;
+    font-weight: 700;
+  }
+  .project-form .wide {
+    grid-column: 1/-1;
+  }
+  .project-form input,
+  .project-form select,
+  .project-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    border: 1px solid #d5e1e6;
+    border-radius: 7px;
+    padding: 8px;
+    background: white;
+    resize: vertical;
+  }
+  .hidden-list {
+    display: grid;
+    gap: 8px;
+  }
+  .hidden-list label {
+    display: grid;
+    grid-template-columns: 25px 1fr 2fr;
+    align-items: center;
+    padding: 10px;
+    background: #f5f8f9;
+    border-radius: 7px;
+  }
+  .danger-button,
+  .row-delete {
+    border: 0;
+    background: #f4dfe1;
+    color: #a74650;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .salary-tools {
+    display: flex;
+    gap: 7px;
+  }
+  .expense-v5 table {
+    min-width: 1200px;
+  }
+  .expense-v5 input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: right;
+  }
+  .expense-v5 td:nth-child(2) input {
+    text-align: left;
+  }
+  .expense-v5 .category-caption {
+    background: #f8fafb;
+    color: #829198;
+    text-align: left;
+  }
+  .expense-v5 .category-total {
+    background: #edf5f7;
+    font-weight: 700;
+  }
+  .expense-v5 .category-total button {
+    border: 0;
+    background: #dbeef5;
+    color: #397b96;
+    border-radius: 5px;
+    padding: 5px 8px;
+  }
+  .expense-v5 .direct-total {
+    background: #dfeef3;
+    font-weight: 900;
+  }
+  .expense-v5 .grand {
+    background: #cfe4eb;
+    font-weight: 900;
+  }
+  .evidence-box {
+    display: inline-grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 5px;
+  }
+  .evidence-box.warn {
+    outline: 3px solid #f2c53d;
+    outline-offset: -3px;
+  }
+  .expense-v5 tr.executed {
+    background: #e9edef;
+    color: #758087;
+  }
+  @media (max-width: 800px) {
+    .project-form {
+      grid-template-columns: 1fr;
+    }
+    .project-form .wide {
+      grid-column: auto;
+    }
+  }
+}
+@layer binder-legacy-priority {
+  .nav-groups {
+    border: 0;
+    overflow: visible;
+  }
+  .nav-groups > div {
+    border: 1px solid #b8cbd3;
+    padding: 17px 7px 3px;
+  }
+  .nav-groups > div > span {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    right: auto;
+    padding: 0 8px;
+    color: #466b79;
+  }
+  .project-info-v5 th,
+  .project-info-v5 td {
+    white-space: normal;
+  }
+  .project-info-v5 thead tr:first-child th {
+    border-top: 1px solid #dfe8ed;
+  }
+  .expense-v5 th,
+  .expense-v5 td {
+    border-right: 1px solid #dfe8ed;
+    border-bottom: 1px solid #dfe8ed;
+  }
+  .expense-kpis article:nth-child(3) small:after {
+    content: "";
+  }
+}

@@ -1,0 +1,67 @@
+@layer binder-legacy {
+  /* Save controls live beside the clickable project summary. */
+  .project-inline-save {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    border: 1px solid #dce6ea;
+    border-radius: 8px;
+    background: #fff;
+    padding: 5px 6px;
+  }
+  .project-inline-save > span {
+    color: #75868e;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .project-inline-save.has-changes {
+    border-color: #8fc1d3;
+    background: #eef7fa;
+  }
+  .project-inline-save.has-remote {
+    border-color: #e5bd32;
+    background: #fffaf0;
+  }
+  .project-inline-save .manual-save-actions {
+    gap: 4px;
+  }
+  .project-inline-save .manual-save-actions button {
+    min-width: 50px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+  @keyframes saveNudgeEven {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px #397b9630;
+    }
+    35% {
+      transform: scale(1.07);
+      box-shadow:
+        0 0 0 5px #8cc5da35,
+        0 6px 16px #397b9640;
+    }
+  }
+  @keyframes saveNudgeOdd {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px #397b9630;
+    }
+    35% {
+      transform: scale(1.07);
+      box-shadow:
+        0 0 0 5px #8cc5da35,
+        0 6px 16px #397b9640;
+    }
+  }
+  .save-nudge-0 .save-target {
+    animation: saveNudgeEven 0.65s ease;
+  }
+  .save-nudge-1 .save-target {
+    animation: saveNudgeOdd 0.65s ease;
+  }
+}

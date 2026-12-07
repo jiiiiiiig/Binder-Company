@@ -1,0 +1,14 @@
+@layer binder-legacy-priority {
+  /* Participation: fixed columns and no yellow youth/over-allocation fill. */
+  .rates-grid .youth-cell,
+  .rates-grid .youth-labor {
+    background: inherit;
+  }
+  .rates-grid .over-rate {
+    background: #ffe8e8;
+    box-shadow: inset 0 0 0 2px #d95562;
+  }
+  .youth-labor {
+    background: #fff9d8;
+  }
+}

@@ -1,0 +1,78 @@
+@layer binder-legacy {
+  /* Project status colors and equally prominent project/phase selectors. */
+  .project-status-text,
+  .project-status-alias {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .project-status-text.s-수행완료,
+  .project-status-alias.s-수행완료 {
+    background: #e7eaec;
+    color: #69777e;
+  }
+  .project-status-text.s-참여중,
+  .project-status-alias.s-참여중 {
+    background: #d9eee4;
+    color: #3e8065;
+  }
+  .project-status-text.s-지원중,
+  .project-status-alias.s-지원중 {
+    background: #fff0b8;
+    color: #936d00;
+  }
+  .project-status-text.s-탈락,
+  .project-status-alias.s-탈락 {
+    background: #f3dfe1;
+    color: #a5535a;
+  }
+  .project-status-alias {
+    border: 0;
+  }
+  .project-status-alias:hover {
+    filter: brightness(0.96);
+    text-decoration: underline;
+  }
+  .project-info-v5 .project-status-alias {
+    font-size: 13px;
+    font-weight: 900;
+    padding: 6px 10px;
+  }
+  .project-info-v5 .section-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .project-info-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .project-picker label {
+    min-width: 370px;
+    font-weight: 800;
+  }
+  .project-picker select {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #173b49;
+    padding: 10px 36px 10px 12px;
+  }
+  @media (max-width: 800px) {
+    .project-picker label {
+      width: 100%;
+      min-width: 0;
+    }
+    .project-picker select {
+      min-width: 0;
+    }
+  }
+}

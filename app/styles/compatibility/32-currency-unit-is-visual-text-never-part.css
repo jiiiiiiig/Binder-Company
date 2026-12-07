@@ -1,0 +1,15 @@
+@layer binder-legacy-priority {
+  /* Currency unit is visual text, never part of the editable number. */
+  .money-editor input {
+    width: calc(100% - 16px);
+    text-align: right;
+  }
+  .money-editor > span {
+    margin: 0;
+    color: #75848d;
+    font-size: 10px;
+  }
+  .expense-kpis-v10 .money-editor > span {
+    display: inline;
+  }
+}

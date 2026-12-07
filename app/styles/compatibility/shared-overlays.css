@@ -1,0 +1,683 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .summary-hover {
+    width: 270px;
+    max-height: 330px;
+    overflow: auto;
+  }
+  .hover-project {
+    border-top: 1px solid #ffffff2d;
+    padding: 9px 0;
+  }
+  .hover-project > strong {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .hover-project > span {
+    display: block;
+    color: #bfd0d7;
+    font-size: 10px;
+    margin: 2px 0;
+  }
+  .hover-project label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Change history and notification center */
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .brand-symbol {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    padding-left: 3px;
+    border: 1px solid #bcd8e3;
+    border-radius: 11px;
+    background: #edf7fa;
+    color: #246781;
+    font-size: 22px;
+    font-weight: 950;
+    letter-spacing: -0.05em;
+    box-shadow: 0 5px 15px #376b7e14;
+  }
+  .brand-symbol:before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 10px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #75afc2;
+    box-shadow:
+      0 7px #75afc2,
+      0 14px #75afc2;
+  }
+  .brand-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .brand-title span {
+    font-size: 11px;
+    color: #71838b;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .brand-title strong {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    font-size: 26px;
+    color: #203944;
+    font-weight: 950;
+    letter-spacing: 0.04em;
+  }
+  .brand-title em {
+    font-size: 13px;
+    color: #397b96;
+    font-style: normal;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+  }
+  .auth-brand {
+    justify-content: center;
+    margin: 0 0 27px;
+  }
+  .auth-brand .brand-symbol {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    font-size: 26px;
+  }
+  .auth-brand .brand-symbol:before {
+    top: 13px;
+    left: 7px;
+    box-shadow:
+      0 8px #75afc2,
+      0 16px #75afc2;
+  }
+  .auth-brand .brand-title span {
+    font-size: 12px;
+  }
+  .auth-brand .brand-title strong {
+    font-size: 31px;
+  }
+  .auth-brand .brand-title em {
+    font-size: 14px;
+  }
+  .auth-card h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+  }
+  .activity-button {
+    position: relative;
+    border: 1px solid #d7e3e8;
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #4d6975;
+  }
+  .viewer-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px 5px 6px;
+    border: 1px solid #dce6ea;
+    background: #fff;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  .viewer-chip > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #dceff6;
+    color: #397b96;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .viewer-chip > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 170px;
+  }
+  .viewer-chip strong {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .viewer-chip small {
+    font-size: 9px;
+    color: #8a999f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .viewer-chip a {
+    border-left: 1px solid #e1e8eb;
+    padding: 4px 5px 4px 9px;
+    color: #6d8089;
+    text-decoration: none;
+    font-size: 9px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .viewer-chip a:hover {
+    color: #397b96;
+  }
+  .activity-button:hover {
+    border-color: #9fc8d7;
+    color: #2f718b;
+    background: #f8fbfc;
+  }
+  .notification-button {
+    padding-right: 13px;
+  }
+  .notification-button b {
+    position: absolute;
+    right: -8px;
+    top: -9px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #d95d66;
+    color: #fff;
+    border: 2px solid #f5f8f9;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    line-height: 1;
+  }
+  .activity-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: #24363e52;
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px;
+  }
+  .activity-panel {
+    width: min(520px, calc(100vw - 28px));
+    height: calc(100vh - 28px);
+    background: #fff;
+    border: 1px solid #dce7eb;
+    border-radius: 16px;
+    box-shadow: 0 24px 80px #19323c40;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .activity-panel > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 22px 22px 18px;
+    border-bottom: 1px solid #e1e9ed;
+    background: #fbfcfc;
+  }
+  .activity-panel > header h2 {
+    font-size: 20px;
+    margin: 0 0 6px;
+  }
+  .activity-panel > header p {
+    font-size: 12px;
+    color: #75848d;
+    margin: 0;
+  }
+  .activity-panel > header > button {
+    border: 0;
+    background: transparent;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 25px;
+    line-height: 1;
+    color: #7a8b93;
+  }
+  .activity-panel > header > button:hover {
+    background: #edf3f5;
+    color: #26343d;
+  }
+  .activity-list {
+    flex: 1;
+    overflow: auto;
+    padding: 10px 18px 24px;
+  }
+  .history-item,
+  .notification-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 4px;
+    border-bottom: 1px solid #e5ecef;
+  }
+  .history-item:last-child,
+  .notification-item:last-child {
+    border-bottom: 0;
+  }
+  .activity-kind {
+    align-self: start;
+    min-width: 52px;
+    text-align: center;
+    border-radius: 14px;
+    padding: 5px 8px;
+    background: #e8f3f7;
+    color: #397b96;
+    font-size: 10px;
+    font-weight: 850;
+  }
+  .history-item strong,
+  .notification-item strong {
+    font-size: 13px;
+  }
+  .history-item p,
+  .notification-item p {
+    margin: 6px 0;
+    color: #687b84;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: normal;
+  }
+  .history-item time,
+  .notification-item time {
+    font-size: 10px;
+    color: #98a5ab;
+  }
+  .history-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 6px;
+    font-size: 10px;
+    color: #89989f;
+  }
+  .history-actor {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 10px;
+    padding: 3px 7px;
+    background: #edf4f6;
+    color: #466d7d;
+    font-weight: 800;
+  }
+  .notification-tabs {
+    display: flex;
+    padding: 14px 18px 4px;
+    gap: 6px;
+  }
+  .notification-tabs button {
+    border: 1px solid #dfe8ec;
+    background: #fff;
+    color: #71828a;
+    border-radius: 16px;
+    padding: 7px 13px;
+    font-size: 11px;
+    font-weight: 750;
+  }
+  .notification-tabs button.active {
+    background: #397b96;
+    border-color: #397b96;
+    color: #fff;
+  }
+  .notification-list {
+    padding-top: 4px;
+  }
+  .notification-item {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .notification-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    background: #db676d;
+    box-shadow: 0 0 0 4px #f9e8e9;
+  }
+  .notification-dot.schedule {
+    background: #5b9bb3;
+    box-shadow: 0 0 0 4px #e7f1f5;
+  }
+  .notification-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .notification-title em {
+    font-style: normal;
+    background: #fff0d1;
+    color: #a06a00;
+    border-radius: 10px;
+    padding: 3px 6px;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .complete-notification {
+    align-self: center;
+    border: 1px solid #bbd3dc;
+    background: #f2f8fa;
+    color: #397b96;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 10px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+  .complete-notification:hover {
+    background: #dceff6;
+  }
+  .notification-item.is-complete {
+    opacity: 0.68;
+  }
+  .notification-item.is-complete .notification-dot {
+    background: #9aa8ad;
+    box-shadow: 0 0 0 4px #edf0f1;
+  }
+  .empty-activity {
+    margin: 44px auto;
+    text-align: center;
+    color: #8a999f;
+  }
+  .empty-activity b {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #eef5f7;
+    color: #5890a5;
+    font-size: 18px;
+  }
+  .empty-activity p {
+    font-size: 12px;
+    margin: 12px 0;
+  }
+  @media (max-width: 700px) {
+    .brand-symbol {
+      width: 39px;
+      height: 39px;
+      flex-basis: 39px;
+      font-size: 19px;
+    }
+    .brand-symbol:before {
+      top: 9px;
+    }
+    .brand-title span {
+      font-size: 10px;
+    }
+    .brand-title strong {
+      font-size: 22px;
+    }
+    .brand-title em {
+      font-size: 12px;
+    }
+    .header-actions {
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .header-actions .status {
+      margin-right: auto;
+    }
+    .viewer-chip {
+      order: 3;
+      width: 100%;
+    }
+    .viewer-chip > div {
+      max-width: none;
+      flex: 1;
+    }
+    .activity-button {
+      padding: 8px 10px;
+    }
+    .activity-backdrop {
+      padding: 0;
+    }
+    .activity-panel {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: 0;
+    }
+    .notification-item {
+      grid-template-columns: 10px minmax(0, 1fr);
+    }
+    .complete-notification {
+      grid-column: 2;
+      justify-self: start;
+      margin-top: 4px;
+    }
+  }
+
+  /* Project participation period and visible annual controls */
+  .project-overview-period {
+    display: block;
+    margin-top: 8px;
+    color: #476f7e;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+  }
+  .project-banner > label {
+    min-width: 250px;
+    font-weight: 800;
+  }
+  .project-banner > label select {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #173b49;
+    padding: 10px 36px 10px 12px;
+  }
+  .project-period-section {
+    border: 1px solid #bfd6df;
+    border-radius: 11px;
+    background: #f3f9fb;
+    padding: 16px;
+    margin: 4px 0;
+  }
+  .project-period-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .project-period-heading h3 {
+    margin: 0 0 4px;
+    color: #173b49;
+    font-size: 16px;
+  }
+  .project-period-heading p {
+    margin: 0;
+    color: #6c818a;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .project-period-labels,
+  .project-period-row {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.15fr 1.15fr 34px;
+    gap: 8px;
+    align-items: center;
+  }
+  .project-period-labels {
+    padding: 0 2px 6px;
+    color: #617983;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .project-period-rows {
+    display: grid;
+    gap: 8px;
+  }
+  .project-form .project-period-row input {
+    margin: 0;
+    min-width: 0;
+    height: 42px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #213f4b;
+    text-align: center;
+  }
+  .period-remove {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 7px;
+    background: #f1dfe1;
+    color: #a64a53;
+    font-size: 18px;
+  }
+  .period-remove:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .project-period-result {
+    display: block;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #d5e5eb;
+    color: #2f7089;
+    font-size: 13px;
+    text-align: right;
+  }
+  @media (max-width: 800px) {
+    .project-banner > label {
+      width: 100%;
+      min-width: 0;
+    }
+    .project-period-labels {
+      display: none;
+    }
+    .project-period-row {
+      grid-template-columns: 1fr 1fr 34px;
+    }
+    .project-period-row input:nth-child(3) {
+      grid-column: 1/2;
+    }
+    .project-period-row input:nth-child(4) {
+      grid-column: 2/3;
+    }
+    .project-period-row .period-remove {
+      grid-column: 3;
+      grid-row: 1/3;
+    }
+    .project-period-heading {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .project-period-heading button {
+      align-self: flex-start;
+    }
+  }
+
+  /* Responsive, user-resizable data tables (project information keeps its own sizing). */
+  .notification-dot.update {
+    background: #4f8ca6;
+    box-shadow: 0 0 0 4px #dceff6;
+  }
+  .resizable-timeline {
+    width: 100%;
+  }
+  .resizable-timeline th,
+  .resizable-timeline td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .layout-salary td input {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .table-resize-handle {
+    position: absolute;
+    z-index: 8;
+    top: 0;
+    right: -4px;
+    width: 9px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .table-resize-handle:after {
+    content: "";
+    position: absolute;
+    top: 22%;
+    bottom: 22%;
+    left: 4px;
+    width: 1px;
+    background: #aac4ce;
+    opacity: 0.35;
+  }
+  .table-resize-handle:hover:after,
+  .table-resize-handle:focus-visible:after {
+    width: 2px;
+    background: #397b96;
+    opacity: 1;
+  }
+}
+@layer binder-legacy-priority {
+  .hover-project input {
+    width: 105px;
+    margin: 0;
+  }
+  /* Change history and notification center */
+  .brand-title {
+    gap: 7px;
+    margin: 0;
+    line-height: 1;
+  }
+  @media (max-width: 700px) {
+    .brand-title {
+      gap: 6px;
+    }
+  }
+
+  /* Project participation period and visible annual controls */
+  .project-banner > label {
+    font-size: 13px;
+    color: #496875;
+  }
+
+  /* Responsive, user-resizable data tables (project information keeps its own sizing). */
+  .resizable-timeline {
+    table-layout: fixed;
+  }
+  .resizable-timeline th,
+  .resizable-timeline td {
+    min-width: 0;
+    max-width: none;
+  }
+  .resizable-head {
+    position: relative;
+  }
+}

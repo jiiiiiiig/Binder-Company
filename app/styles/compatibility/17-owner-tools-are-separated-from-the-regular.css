@@ -1,0 +1,48 @@
+@layer binder-legacy {
+  /* Owner tools are separated from the regular left-aligned menu groups. */
+
+  @media (max-width: 900px) {
+    .project-banner-main {
+      width: 100%;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .project-inline-save {
+      align-self: flex-end;
+    }
+    .project-workspace-sticky .project-banner > label {
+      width: 100%;
+      min-width: 0;
+      flex-basis: auto;
+    }
+    .timeline-labor,
+    .expense-grid-scroll {
+      max-height: clamp(230px, calc(100dvh - 370px), 620px);
+    }
+  }
+  @media (max-width: 700px) {
+    .project-inline-save {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .project-inline-save .manual-save-actions {
+      flex: 0 0 auto;
+    }
+    .timeline-salary,
+    .timeline-rates {
+      max-height: calc(100dvh - 205px);
+    }
+    .timeline-labor,
+    .expense-grid-scroll {
+      max-height: calc(100dvh - 360px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .save-nudge-0 .save-target,
+    .save-nudge-1 .save-target {
+      animation: none;
+      outline: 3px solid #8cc5da;
+      outline-offset: 2px;
+    }
+  }
+}

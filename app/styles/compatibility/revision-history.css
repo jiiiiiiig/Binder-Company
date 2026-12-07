@@ -1,0 +1,228 @@
+/* Retained geometry and interaction styles. New appearance lives in app/styles/. */
+@layer binder-legacy {
+  .revision-trigger {
+    border: 1px solid #bfd5df;
+    border-radius: 7px;
+    background: #f5fafc;
+    color: #2b6176;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .revision-trigger:hover {
+    background: #e0f0f6;
+    border-color: #78a7bb;
+  }
+  .revision-workspace-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 3px 0 8px;
+  }
+  .revision-editable {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .revision-editable[disabled] input,
+  .revision-editable[disabled] select {
+    opacity: 1;
+    color: inherit;
+  }
+  .workspace-with-revisions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 315px);
+    gap: 14px;
+    align-items: start;
+  }
+  .revision-workspace {
+    min-width: 0;
+  }
+  .revision-preview-note {
+    margin: 0 0 8px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: #fff7d9;
+    color: #634a17;
+    font-size: 12px;
+  }
+  .revision-sidebar {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100dvh - 22px);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #cbdde4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 14px #213b5010;
+  }
+  .revision-sidebar header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .revision-sidebar h3,
+  .revision-sidebar h4,
+  .revision-item h5 {
+    margin: 0;
+    color: #233f4b;
+  }
+  .revision-sidebar h3 {
+    font-size: 15px;
+  }
+  .revision-sidebar h4 {
+    font-size: 12px;
+  }
+  .revision-sidebar header button {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .revision-versions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    max-height: 36vh;
+    min-height: 52px;
+    display: grid;
+    gap: 4px;
+  }
+  .revision-versions button {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #f6f9fa;
+    color: #294552;
+  }
+  .revision-versions button:hover {
+    background: #edf5f8;
+  }
+  .revision-versions button[aria-pressed="true"] {
+    background: #e7f3f8;
+    border-color: #7caec2;
+  }
+  .revision-versions strong,
+  .revision-versions time {
+    font-size: 12px;
+  }
+  .revision-versions small,
+  .revision-note {
+    font-size: 11px;
+    color: #50646d;
+    line-height: 1.5;
+  }
+  .revision-detail {
+    border-top: 1px solid #dbe7eb;
+    padding-top: 10px;
+  }
+  .revision-item h5 {
+    font-size: 12px;
+    margin: 10px 0 4px;
+    overflow-wrap: anywhere;
+  }
+  .revision-diff {
+    padding: 5px 0;
+    font-size: 11px;
+  }
+  .revision-values {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .revision-before,
+  .revision-after {
+    align-self: stretch;
+    display: grid;
+    gap: 3px;
+    border-radius: 5px;
+    padding: 5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .revision-before {
+    background: #fcecea;
+    color: #8a2c2c;
+  }
+  .revision-after {
+    background: #e5f5eb;
+    color: #225f41;
+  }
+  .revision-before span,
+  .revision-after span {
+    font-size: 10px;
+    font-weight: 750;
+  }
+  .revision-before del,
+  .revision-after ins {
+    font-size: 12px;
+  }
+  .revision-link {
+    align-self: flex-start;
+    border: 0;
+    background: transparent;
+    color: #286782;
+    padding: 2px;
+    font-size: 11px;
+    text-decoration: underline;
+  }
+  .revision-confirm {
+    display: grid;
+    gap: 7px;
+    padding: 9px;
+    border: 1px solid #a5c7d4;
+    border-radius: 8px;
+    background: #f4fafc;
+    font-size: 12px;
+  }
+  .revision-confirm p,
+  .revision-note {
+    margin: 0;
+  }
+  .revision-confirm > div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .revision-trigger:focus-visible,
+  .revision-sidebar button:focus-visible {
+    outline: 2px solid #317b98;
+    outline-offset: 2px;
+  }
+  @media (max-width: 900px) {
+    .workspace-with-revisions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .revision-sidebar {
+      position: static;
+      grid-row: 1;
+      max-height: 48dvh;
+    }
+    .revision-versions {
+      max-height: 19dvh;
+    }
+  }
+}
+@layer binder-legacy-priority {
+  .revision-changed,
+  .revision-row-changed > td {
+    background: #fff0b3;
+    box-shadow: inset 0 0 0 1px #c89522;
+  }
+  .project-info-v5 tbody > tr > td.revision-changed,
+  .project-info-v5 tbody > tr.revision-row-changed > td {
+    background: #fff0b3;
+    box-shadow: inset 0 0 0 1px #c89522;
+  }
+}

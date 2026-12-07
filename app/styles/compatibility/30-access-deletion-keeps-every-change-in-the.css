@@ -1,0 +1,3 @@
+@layer binder-legacy-priority {
+  /* Access deletion keeps every change in the page-level bulk save flow. */
+}

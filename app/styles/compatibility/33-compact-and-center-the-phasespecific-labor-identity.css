@@ -1,0 +1,43 @@
+@layer binder-legacy-priority {
+  /* Compact and center the phase-specific labor identity columns. */
+  .layout-labor thead tr:last-child th:nth-child(1),
+  .layout-labor tbody tr > *:nth-child(1),
+  .layout-labor .year-row th:nth-child(1) {
+    width: 76px;
+    min-width: 76px;
+    max-width: 76px;
+    text-align: center;
+  }
+  .layout-labor thead tr:last-child th:nth-child(2),
+  .layout-labor tbody tr > *:nth-child(2),
+  .layout-labor .year-row th:nth-child(2) {
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+    text-align: center;
+  }
+  .layout-labor thead tr:last-child th:nth-child(3),
+  .layout-labor tbody tr > *:nth-child(3),
+  .layout-labor .year-row th:nth-child(3) {
+    width: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    text-align: center;
+  }
+  .layout-labor .person,
+  .layout-labor .person strong,
+  .layout-labor .person .phase-total {
+    text-align: center;
+  }
+  .layout-labor tbody tr > *:nth-child(3) .check {
+    margin: 0;
+  }
+  .layout-labor .kind {
+    max-width: 68px;
+  }
+  @media (max-width: 700px) {
+    .project-workspace-sticky .labor-budget-grid {
+      grid-template-columns: repeat(3, minmax(210px, 1fr));
+    }
+  }
+}

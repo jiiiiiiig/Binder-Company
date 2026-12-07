@@ -1,0 +1,11 @@
+Company handoff: unconfigured environments
+
+The shipped demo, preview and production origins, project references and Worker
+names are blank. No account is connected. Local mode accepts loopback only.
+Missing hosted settings stop before building or deploying. There is no fallback
+to an old company target. Example registries under tests/fixtures are not loaded
+by an application build.
+
+See README.md and docs/company-setup.md for development and company setup.
+See docs/release-flow.md for the separate demo/production promotion process.
+No operating DB rows, browser storage or files are part of this handoff.

@@ -1,0 +1,6 @@
+@layer binder-legacy-priority {
+  /* Project work headers stay visible while long labor and expense grids scroll. */
+  .project-summary-line h2 {
+    margin: 0;
+  }
+}
