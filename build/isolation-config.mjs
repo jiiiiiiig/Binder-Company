@@ -19,7 +19,7 @@ export async function sourceTreeHash(root=process.cwd()) {
  const retired=new Set(JSON.parse(await readFile(resolve(root,'config/retired-public-assets.json'),'utf8')).paths.map(name=>'public/'+name));
  async function walk(dir){for(const item of (await readdir(resolve(root,dir),{withFileTypes:true})).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){if(item.name==='__pycache__'||item.name.endsWith('.pyc'))continue;const path=`${dir}/${item.name}`;if(retired.has(path)){hash.update('excluded:'+path+'\0');continue;}if(item.isSymbolicLink())throw new Error('Source link rejected');if(item.isDirectory())await walk(path);else {hash.update(path+'\0'+sourceContentDigest(path,await readFile(resolve(root,path)))+'\n');}}}
  for(const dir of ['app','worker','build','supabase','scripts','config','public','tests','.github'])await walk(dir);
- for(const name of ['package.json','pnpm-lock.yaml','vite.config.ts','tsconfig.json','.gitleaks.toml'])hash.update(name+'\0'+sourceContentDigest(name,await readFile(resolve(root,name)))+'\n');
+ for(const name of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','eslint.config.mjs','vite.config.ts','tsconfig.json','.gitleaks.toml'])hash.update(name+'\0'+sourceContentDigest(name,await readFile(resolve(root,name)))+'\n');
  return hash.digest('hex');
 }
 export async function migrationSetHash(root=process.cwd()){
@@ -51,3 +51,4 @@ export async function isolationConfig(env) {
  const manifest={schemaVersion:3,clientAssetRetentionVersion:1,appVersion:APP_VERSION,environment:config.target,siteId:site.siteId,timelineStartYear,sourceCommit:config.sourceCommit,sourceTree:config.sourceTree,templateSha256,migrationSetSha256,workingTreeDirty,appOrigin:config.origin,projectRef:config.projectRef,releaseReady:config.target!=='local'&&prepared.withheld.length===0&&pending.length===0,withheldAssets:prepared.withheld,excludedLegacyAssets:prepared.excluded,approvedAssets:prepared.copied,pendingReviews:pending};
  return {config,siteId:site.siteId,define,publicDir,workerName:config.target==='local'?'binder-local':registry[config.target].workerName,plugin:{name:'binder-release-metadata',apply:'build',async closeBundle(){await mkdir(resolve(root,'dist/server'),{recursive:true});await writeFile(resolve(root,'dist/server/binder-release.json'),JSON.stringify(manifest,null,2)+'\n');}}};
 }
+
