@@ -8,6 +8,7 @@ export default defineConfig(async({mode})=>{
  process.env.WRANGLER_WRITE_LOGS='false';
  process.env.WRANGLER_LOG_PATH??='.wrangler/logs';
  process.env.MINIFLARE_REGISTRY_PATH??='.wrangler/registry';
+ process.env.WRANGLER_REGISTRY_PATH??='.wrangler/registry';
  const {cloudflare}=await import('@cloudflare/vite-plugin');
  return {
   publicDir:isolated.publicDir,define:isolated.define,envPrefix:[],
@@ -16,4 +17,5 @@ export default defineConfig(async({mode})=>{
   plugins:[vinext(),isolated.plugin,cloudflare({viteEnvironment:{name:'rsc',childEnvironments:['ssr']},config:{name:isolated.workerName,main:'./worker/index.ts',compatibility_date:'2026-05-22',compatibility_flags:['nodejs_compat'],assets:{binding:'ASSETS',run_worker_first:true},observability:workerObservability(isolated.config.target,isolated.siteId,JSON.parse(readFileSync('config/worker-observability.json','utf8')).production)}})],
  };
 });
+
 

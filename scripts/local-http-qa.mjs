@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 const manifest=JSON.parse(await readFile('dist/server/binder-release.json','utf8'));
 if(manifest.environment!=='local'||manifest.appOrigin!=='http://127.0.0.1:4173')throw new Error('Only the dedicated loopback QA build may run');
 const reservation=createServer();await new Promise((ok,bad)=>{reservation.once('error',bad);reservation.listen(4173,'127.0.0.1',ok);});await new Promise(ok=>reservation.close(ok));
-const child=spawn(process.execPath,['node_modules/wrangler/bin/wrangler.js','dev','--local','--config','dist/server/wrangler.json','--ip','127.0.0.1','--port','4173','--inspector-port','0','--show-interactive-dev-session=false','--log-level','error'],{stdio:['ignore','pipe','pipe'],env:{...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:'',WRANGLER_SEND_METRICS:'false',WRANGLER_WRITE_LOGS:'false'}});
+const child=spawn(process.execPath,['node_modules/wrangler/bin/wrangler.js','dev','--local','--config','dist/server/wrangler.json','--ip','127.0.0.1','--port','4173','--inspector-port','0','--show-interactive-dev-session=false','--log-level','error'],{stdio:['ignore','pipe','pipe'],env:{...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:'',WRANGLER_SEND_METRICS:'false',WRANGLER_WRITE_LOGS:'false',WRANGLER_LOG_PATH:resolve('.wrangler/qa.log'),MINIFLARE_REGISTRY_PATH:resolve('.wrangler/registry'),WRANGLER_REGISTRY_PATH:resolve('.wrangler/registry')}});
 // Child logs stay in memory and are never emitted or persisted.
 child.stdout.resume();child.stderr.resume();
 let resultCode=1;
@@ -21,3 +21,5 @@ finally{
  if(child.pid){if(process.platform==='win32')spawnSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'});else{child.kill('SIGTERM');await Promise.race([new Promise(ok=>child.once('exit',ok)),new Promise(ok=>setTimeout(ok,3000))]);if(child.exitCode===null)child.kill('SIGKILL');}}
 }
 process.exitCode=resultCode;
+
+
