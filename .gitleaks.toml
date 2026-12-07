@@ -19,7 +19,9 @@ regexes = ['''^"?prerenderSecret"?\s*:\s*"[a-fA-F0-9]{32,128}"?$''']
 paths = ['''(^|/)dist/server/(ssr/)?vinext-server\.json$''']
 
 [allowlist]
-paths = ['''(^|/)node_modules/''', '''(^|/)work/''', '''(^|/)\.wrangler/''']
+# Generated build/cache files contain local RSC server encryption material.
+# Build artifacts are checked separately by scripts/check-artifact.mjs.
+paths = ['''(^|/)node_modules/''', '''(^|/)work/''', '''(^|/)\.wrangler/''', '''(^|/)\.vinext/''', '''(^|/)dist/''']
 # Supabase explicitly labels these as public client keys. Elevated keys remain scanned.
 regexTarget = "secret"
 regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
