@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
-import {verifyEmptyPdfBody,verifyEmptyPdfPage} from '../app/hr/pdf-blank-render.ts';
-import {readAllPdfPages} from '../app/hr/pdf-geometry.ts';
-import {hasOnlyInsurancePrintMargins,isBlankInsurancePage,type PdfLayoutPage,type PdfText} from '../app/hr/pdf-layout.ts';
+import { test } from 'node:test';
+import { verifyEmptyPdfBody,verifyEmptyPdfPage } from '../app/hr/pdf-blank-render.ts';
+import { readAllPdfPages } from '../app/hr/pdf-geometry.ts';
+import { hasOnlyInsurancePrintMargins,isBlankInsurancePage,type PdfLayoutPage,type PdfText } from '../app/hr/pdf-layout.ts';
 
 const token=(text:string,x:number,y:number,width=70):PdfText=>({text,x,y,width,height:10});
 const chrome=(number:number):PdfText[]=>[token('보험 내역 조회',20,10),token('https://example.invalid/notice',20,778,250),token(`${number}/3`,550,778,30)];
@@ -22,10 +22,10 @@ function canvasHarness(options:{noContext?:boolean;pixels?:(width:number,height:
  return {canvas,reads,contextOptions,created:()=>created,create:()=>{created++;return canvas as unknown as HTMLCanvasElement;}};
 }
 function rendererPage(options:{annotations?:unknown[];width?:number;height?:number;renderError?:Error}={}){
- const rendered:any[]=[];
+ const rendered:Parameters<import('../app/hr/pdf-port.ts').PdfRenderPage['render']>[0][]=[];
  return {rendered,getAnnotations:async()=>options.annotations||[],
   getViewport:({scale}:{scale:number})=>({width:(options.width??100)*scale,height:(options.height??200)*scale}),
-  render:(input:any)=>{rendered.push(input);return {promise:options.renderError?Promise.reject(options.renderError):Promise.resolve()};},
+  render:(input:Parameters<import('../app/hr/pdf-port.ts').PdfRenderPage['render']>[0])=>{rendered.push(input);return {promise:options.renderError?Promise.reject(options.renderError):Promise.resolve()};},
  };
 }
 

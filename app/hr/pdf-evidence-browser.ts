@@ -1,22 +1,23 @@
-import {readAllPdfPages} from './pdf-geometry.ts';
-import {findIdentityTable,joinTableRules,selectedEvidenceBands,paintIdentityEvidence,evidenceNameHeader} from './pdf-identity-layout.ts';
-import {prepareIdentityLayout} from './pdf-identity-routing.ts';
-import type {PdfLayoutPage,PdfText} from './pdf-layout.ts';
-import type {InsuranceType} from './insurance.ts';
-import {insuranceNameMapping,type InsuranceNameLink} from './name-links.ts';
-import {loadPdfTool} from './pdf-tool';
-import {verifyEmptyPdfBody,verifyEmptyPdfPage} from './pdf-blank-render';
+import type { PDFPageProxy } from "pdfjs-dist";
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import type {EvidenceOriginal} from './evidence-session';
-import {detectEvidenceMetadata} from './pdf-evidence-metadata';
-export {EvidenceSession,type EvidenceOriginal} from './evidence-session';
+import type { EvidenceOriginal } from './evidence-session';
+import type { InsuranceType } from './insurance.ts';
+import { insuranceNameMapping,type InsuranceNameLink } from './name-links.ts';
+import { verifyEmptyPdfBody,verifyEmptyPdfPage } from './pdf-blank-render';
+import { detectEvidenceMetadata } from './pdf-evidence-metadata';
+import { readAllPdfPages } from './pdf-geometry.ts';
+import { evidenceNameHeader,findIdentityTable,joinTableRules,paintIdentityEvidence,selectedEvidenceBands } from './pdf-identity-layout.ts';
+import { prepareIdentityLayout } from './pdf-identity-routing.ts';
+import type { PdfLayoutPage,PdfText } from './pdf-layout.ts';
+import { loadPdfTool } from './pdf-tool';
+export { EvidenceSession,type EvidenceOriginal } from './evidence-session';
 
 async function library(){const lib=await loadPdfTool(()=>import('pdfjs-dist'));lib.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;return lib;}
 type Rectangle={left:number;right:number;top:number;bottom:number};
 const unique=(v:number[])=>v.sort((a,b)=>a-b).filter((n,i,a)=>!i||n-a[i-1]>1.5);
 
 /** Scans: recognize header cells, then only the name column. No full-page or amount OCR. */
-async function scanIdentityPage(pdf:any,index:number,layout:PdfLayoutPage,annotationMode:number,signal?:AbortSignal):Promise<PdfLayoutPage>{
+async function scanIdentityPage(pdf:{getPage:(page:number)=>Promise<PDFPageProxy>},index:number,layout:PdfLayoutPage,annotationMode:number,signal?:AbortSignal):Promise<PdfLayoutPage>{
  const {rasterTableLines}=await import('./pdf-raster-grid');const {createOcrWorker}=await import('./ocr-worker');
  const page=await pdf.getPage(index+1),base=page.getViewport({scale:1}),scale=Math.min(3,Math.sqrt(15_000_000/(base.width*base.height))),canvas=document.createElement('canvas');
  if(scale<1.8)throw new Error('PDF 페이지가 너무 커서 안전하게 마스킹할 수 없습니다.');
@@ -81,12 +82,12 @@ export async function readEvidenceOriginal(file:File,month:string,type:Insurance
 /** Prepare a PDF once; missing billing metadata is confirmed separately, never via amount review. */
 export async function prepareEvidenceOriginal(file:File,signal?:AbortSignal){
  if(file.size>30*1024*1024)throw new Error('PDF 한 개는 30MB 이하로 선택해주세요.');
- const bytes=new Uint8Array(await file.arrayBuffer());let task:any;
+ const bytes=new Uint8Array(await file.arrayBuffer());let task:import("pdfjs-dist").PDFDocumentLoadingTask|undefined;
  try{
   if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw new Error('마스킹할 PDF를 선택해주세요.');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join(''),lib=await library();
   task=lib.getDocument({data:bytes.slice(),useSystemFonts:true,enableXfa:false,stopAtErrors:true});
-  const cancel=()=>{void task.destroy().catch(()=>{});};signal?.addEventListener('abort',cancel,{once:true});
+  const cancel=()=>{void task!.destroy().catch(()=>{});};signal?.addEventListener('abort',cancel,{once:true});
   try{if(signal?.aborted)throw new Error('PDF 마스킹 준비를 중단했습니다.');
    const pdf=await task.promise,pages=await readAllPdfPages(pdf,lib.OPS,(p,l)=>verifyEmptyPdfBody(p,l,()=>document.createElement('canvas'),lib.AnnotationMode.ENABLE),(p,l)=>verifyEmptyPdfPage(p,l,()=>document.createElement('canvas'),lib.AnnotationMode.ENABLE));
    const layout=await prepareIdentityLayout(pages,(i,page)=>scanIdentityPage(pdf,i,page,lib.AnnotationMode.DISABLE,signal),signal),metadata=detectEvidenceMetadata(pages,file.name);return {hash,bytes,layout,metadata};

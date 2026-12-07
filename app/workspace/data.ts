@@ -1,19 +1,19 @@
 import type { DataPatch } from "../collaboration";
 import { applyPatches } from "../collaboration";
 import {
-  isActiveEmploymentMonth,
-  migrateEmploymentDepartureMonths,
+isActiveEmploymentMonth,
+migrateEmploymentDepartureMonths,
 } from "../employment";
 import { assertWorkspaceShape } from "../empty-workspace";
 import { categoryForStandard } from "../expense-model";
 import type { AppNotification } from "../notifications/model";
 import {
-  migrateParticipationRanges,
-  participationRateForMonth,
+migrateParticipationRanges,
+participationRateForMonth,
 } from "../participation";
 import { legacyUpdateNotifications } from "../updates/legacy-notes";
-import { ceil2, displayValue, percent, raw10, tk, won } from "./format";
-import type { Data, Employee, HistoryEntry, Project, Tab } from "./model";
+import { ceil2,displayValue,percent,raw10,tk,won } from "./format";
+import type { Data,Employee,HistoryEntry,Project,Tab } from "./model";
 
 export const active = isActiveEmploymentMonth,
   inRange = (k: string, s: string, e: string) => k >= s && k <= e,
@@ -31,12 +31,12 @@ export const sortEmployees = (items: Employee[]) =>
 export const applyDataMigrations = (data: Data) =>
   migrateParticipationRanges(migrateEmploymentDepartureMonths(data).data).data;
 
-export function normalize(v: any): Data {
+export function normalize(v: unknown): Data {
   assertWorkspaceShape(v);
   return applyDataMigrations({
     ...v,
     employees: sortEmployees(v.employees),
-    projects: v.projects.map((stored: any, i: number) => {
+    projects: v.projects.map((stored, i: number) => {
       // Identify the old format on each project. An empty alias must never reset another project.
       const p =
         !Object.hasOwn(stored, "alias") && Array.isArray(stored.categories)
@@ -59,19 +59,19 @@ export function normalize(v: any): Data {
               participants: stored.participants ?? "",
               sales: stored.sales ?? 0,
               employment: stored.employment ?? 0,
-              phases: stored.phases.map((x: any, index: number) => ({
+              phases: stored.phases.map((x, index: number) => ({
                 ...x,
                 id: x.id || `${stored.id}-phase-${index + 1}`,
                 cashBudget: (x.cashBudget ?? 0) * 1000,
                 inkindBudget: (x.inkindBudget ?? 0) * 1000,
                 laborChecks: x.laborChecks ?? {},
               })),
-              allocations: (stored.allocations ?? []).map((a: any) => ({
+              allocations: (stored.allocations ?? []).map((a) => ({
                 ...a,
                 kind: a.kind ?? "미참여",
                 prohibited: a.prohibited ?? false,
               })),
-              lines: (stored.lines ?? []).map((l: any) => ({
+              lines: (stored.lines ?? []).map((l) => ({
                 ...l,
                 cash: l.cash ?? (l.actual ?? l.planned ?? 0) * 1000,
                 inkind: l.inkind ?? 0,
@@ -80,7 +80,7 @@ export function normalize(v: any): Data {
               })),
             }
           : stored;
-      const phases = (p.phases || []).map((x: any, index: number) => ({
+      const phases = (p.phases || []).map((x, index: number) => ({
         ...x,
         id: x.id || `${p.id}-phase-${index + 1}`,
         laborCashBudget: x.laborCashBudget ?? x.cashBudget,
@@ -95,7 +95,7 @@ export function normalize(v: any): Data {
         status: p.status === "완료" ? "수행완료" : p.status,
         fundingStandard,
         phases,
-        lines: (p.lines || []).map((line: any) => ({
+        lines: (p.lines || []).map((line) => ({
           ...line,
           phaseId: line.phaseId || firstPhaseId,
           category: categoryForStandard(line.category, fundingStandard),
@@ -447,6 +447,7 @@ export function syncNotifications(data: Data): Data {
 
 export const withoutHistory = (data: Data) => {
   const { history: _, ...editable } = data;
+  void _;
   return editable;
 };
 

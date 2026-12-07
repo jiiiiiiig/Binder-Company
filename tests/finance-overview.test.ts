@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync,readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname,resolve } from "node:path";
+import test from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import ts from "typescript";
-import { createElement, type ComponentType } from "react";
+import { createElement,type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { emptyFinanceData, type FinanceData, type FinanceInvoice } from "../app/finance/model.ts";
+import ts from "typescript";
+import { emptyFinanceData,type FinanceData,type FinanceInvoice } from "../app/finance/model.ts";
 
 // TSX is compiled in memory only; no DOM, browser, network, or runtime file writes.
 const root = fileURLToPath(new URL("../", import.meta.url)), nodeRequire = createRequire(import.meta.url);
@@ -18,7 +18,7 @@ function load(path: string): Record<string, unknown> {
   if (filename.endsWith(".css")) return {};
   if (filename === resolve(root, "app/supabase.ts")) throw new Error("Overview must not import DB/auth");
   const previous = cache.get(filename); if (previous) return previous.exports;
-  const module = { exports: {} as Record<string, unknown> }; cache.set(filename, module);
+  const fixtureModule = { exports: {} as Record<string, unknown> }; cache.set(filename, fixtureModule);
   const js = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const requireLocal = (name: string): unknown => {
     if (!name.startsWith(".")) return nodeRequire(name);
@@ -27,8 +27,8 @@ function load(path: string): Record<string, unknown> {
     return load(target);
   };
   const execute = new vm.Script(`(function(exports,require,module){${js}\n})`, { filename }).runInThisContext() as (...args: unknown[]) => void;
-  execute(module.exports, requireLocal, module);
-  return module.exports;
+  execute(fixtureModule.exports, requireLocal, fixtureModule);
+  return fixtureModule.exports;
 }
 const overview = load("app/finance/FinanceOverview.tsx");
 const project = overview.financeOverviewProjection as (data: FinanceData, filters?: { direction?: "all" | "sale" | "purchase"; unsettledOnly?: boolean; year?: number | "all"; search?: string }) => {

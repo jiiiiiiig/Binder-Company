@@ -1,8 +1,8 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {spawnSync,execFileSync} from 'node:child_process';
-import {resolve} from 'node:path';
-import {assertCandidate,assertReleaseApproval,assertFreeTier,demoApproval} from '../build/release-flow.mjs';
-import {sourceTreeHash} from '../build/isolation-config.mjs';
+import { execFileSync,spawnSync } from 'node:child_process';
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { sourceTreeHash } from '../build/isolation-config.mjs';
+import { assertCandidate,assertFreeTier,assertReleaseApproval,demoApproval } from '../build/release-flow.mjs';
 const json=async path=>JSON.parse(await readFile(path,'utf8'));
 const ensure=value=>{if(!value)throw new Error('Private review publication stopped');};
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','ignore'],env:{...process.env,GIT_TERMINAL_PROMPT:'0'}}).trim();
@@ -18,7 +18,7 @@ try{
  ensure(['https://github.com/example-org/Binder-Company','https://github.com/example-org/Binder-Company.git'].includes(git('config','--get','remote.origin.url')));
  const filled=spawnSync('git',['credential','fill'],{input:'protocol=https\nhost=github.com\n\n',encoding:'utf8',env:{...process.env,GIT_TERMINAL_PROMPT:'0'},maxBuffer:1048576});
  const token=filled.stdout?.split(/\r?\n/).find(line=>line.startsWith('password='))?.slice(9);filled.stdout='';ensure(filled.status===0&&token);
- async function api(path,method='GET',body){const response=await fetch('https://api.github.com/repos/example-org/Binder-Company'+path,{method,redirect:'error',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await response.json();}catch{}ensure(response.ok);return data;}
+ async function api(path,method='GET',body){const response=await fetch('https://api.github.com/repos/example-org/Binder-Company'+path,{method,redirect:'error',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await response.json();}catch{/* Optional metadata may be absent; preserve the existing fallback. */}ensure(response.ok);return data;}
  const repository=await api(''),hooks=await api('/hooks');ensure(repository.private===true&&repository.default_branch==='main'&&Array.isArray(hooks)&&hooks.length===0);
  phase='push-private-review-branch';pushAttempted=true;git('push','--porcelain','origin','HEAD:refs/heads/'+candidate.sourceBranch);
  ensure(git('ls-remote','--heads','origin','refs/heads/'+candidate.sourceBranch).split(/\s+/)[0]===candidate.sourceCommit);

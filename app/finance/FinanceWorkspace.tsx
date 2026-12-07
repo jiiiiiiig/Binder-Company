@@ -1,17 +1,18 @@
 "use client";
-import WorkspaceHeading from "../ui/WorkspaceHeading";
-import {useCallback,useEffect,useRef,useState} from 'react';
+import { useCallback,useEffect,useLayoutEffect,useRef,useState } from 'react';
+import { startForegroundRefresh } from '../foreground-refresh';
 import ModuleNav from '../ModuleNav';
-import {assertValidFinanceData,bankTransactionRemaining,emptyFinanceData,financeToday,invoiceBalance,type FinanceData,type FinanceContract,type FinanceInvoice,type FinanceBankAccount,type FinanceBankTransaction,type FinanceEntityType} from './model';
-import {FinanceStoreError,loadFinance,loadFinanceStamp,saveFinance,type FinanceAccess} from './store';
-import {startForegroundRefresh} from '../foreground-refresh';
-import {AccountForm,BankForm,ContractForm,FinanceDialog,InvoiceForm,MoneyField,formatWon,newFinanceId} from './FinanceForms';
-import FinanceImportPanel from './FinanceImportPanel';
-import FinanceEvidencePanel from './FinanceEvidencePanel';
-import FinanceCreditOffsetPanel from './FinanceCreditOffsetPanel';
-import FinanceContracts from './FinanceContracts';
-import FinanceOverview from './FinanceOverview';
+import { useScopedState } from '../ui/useScopedState';
+import WorkspaceHeading from "../ui/WorkspaceHeading";
 import FinanceContractHistory from './FinanceContractHistory';
+import FinanceContracts from './FinanceContracts';
+import FinanceCreditOffsetPanel from './FinanceCreditOffsetPanel';
+import FinanceEvidencePanel from './FinanceEvidencePanel';
+import { AccountForm,BankForm,ContractForm,FinanceDialog,InvoiceForm,MoneyField,formatWon,newFinanceId } from './FinanceForms';
+import FinanceImportPanel from './FinanceImportPanel';
+import FinanceOverview from './FinanceOverview';
+import { assertValidFinanceData,bankTransactionRemaining,emptyFinanceData,financeToday,invoiceBalance,type FinanceBankAccount,type FinanceBankTransaction,type FinanceContract,type FinanceData,type FinanceEntityType,type FinanceInvoice } from './model';
+import { FinanceStoreError,loadFinance,loadFinanceStamp,saveFinance,type FinanceAccess } from './store';
 type Viewer={email:string;name:string;role:FinanceAccess;hrAllowed:boolean;local:boolean};
 type View='contracts'|'overview';
 type Dialog={type:'contract';value?:FinanceContract}|{type:'invoice';value?:FinanceInvoice}|{type:'bank';value?:FinanceBankTransaction;invoiceId?:string}|{type:'account';value?:FinanceBankAccount}|{type:'allocation';invoiceId?:string;bankId?:string}|{type:'evidence';entityType:FinanceEntityType;entityId:string}|{type:'credit';creditInvoiceId?:string}|{type:'import'|'ledger'|'unassigned'}|null;
@@ -19,13 +20,11 @@ const labels:Record<View,string>={contracts:'계약·거래관리',overview:'전
 const dialogTitle=(dialog:NonNullable<Dialog>)=>({contract:'계약 작성',invoice:'세금계산서 작성',bank:'입출금 작성',account:'회사 계좌',allocation:'입금·지급 연결',credit:'감액 계산서 상계',import:'엑셀 가져오기',evidence:'계약 증빙 관리',ledger:'통장 내역·계좌',unassigned:'계약 미연결 계산서'}[dialog.type]);
 const newInvoice=(contract?:FinanceContract):FinanceInvoice=>({id:newFinanceId(),direction:contract?.direction||'sale',contractId:contract?.id,counterparty:contract?.counterparty||'',itemName:contract?.name||'',issueDate:financeToday(),supplyAmount:0,vatAmount:0,totalAmount:0,kind:'invoice',status:'issued'});
 export default function FinanceWorkspace({viewer,onSignOut,onAccessRevoked}:{viewer:Viewer;onSignOut:()=>Promise<void>;onAccessRevoked:()=>void}){
- const [data,setData]=useState<FinanceData>(emptyFinanceData),[base,setBase]=useState<FinanceData>(emptyFinanceData),[revision,setRevision]=useState(0),[role,setRole]=useState(viewer.role),[loading,setLoading]=useState(!viewer.local),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(false),[view,setView]=useState<View>('contracts'),[selectedContractId,setSelectedContractId]=useState<string|null>(null),[dialog,setDialog]=useState<Dialog>(null),[search,setSearch]=useState(''),[attention,setAttention]=useState(0);
+ const [data,setData]=useState<FinanceData>(emptyFinanceData),[base,setBase]=useState<FinanceData>(emptyFinanceData),[revision,setRevision]=useState(0),[role,setRole]=useScopedState(viewer.role,()=>viewer.role),[loading,setLoading]=useState(!viewer.local),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[remote,setRemote]=useState(false),[view,setView]=useState<View>('contracts'),[selectedContractId,setSelectedContractId]=useState<string|null>(null),[dialog,setDialog]=useScopedState<Dialog>(role,()=>null,previous=>role==='viewer'&&previous?.type!=='evidence'&&previous?.type!=='ledger'&&previous?.type!=='unassigned'?null:previous),[search,setSearch]=useState(''),[attention,setAttention]=useState(0);
  const dirty=JSON.stringify(data)!==JSON.stringify(base),editable=role!=='viewer';
  const dirtyRef=useRef(dirty),revisionRef=useRef(revision),operation=useRef(0),mounted=useRef(true),editingDialogRef=useRef(false),revokeRef=useRef(onAccessRevoked);
  const stampRef=useRef<string|null>(null);
- dirtyRef.current=dirty;revisionRef.current=revision;editingDialogRef.current=!!dialog&&dialog.type!=='evidence';revokeRef.current=onAccessRevoked;
- useEffect(()=>setRole(viewer.role),[viewer.role]);
- useEffect(()=>{if(role==='viewer')setDialog(current=>current?.type==='evidence'||current?.type==='ledger'||current?.type==='unassigned'?current:null)},[role]);
+ useLayoutEffect(()=>{dirtyRef.current=dirty;revisionRef.current=revision;editingDialogRef.current=!!dialog&&dialog.type!=='evidence';revokeRef.current=onAccessRevoked;},[dirty,revision,dialog,onAccessRevoked]);
  const refresh=useCallback(async(signal?:AbortSignal)=>{
   if(viewer.local)return;const request=++operation.current;
   try{const stamp=await loadFinanceStamp(signal);if(!mounted.current||signal?.aborted||request!==operation.current)return;setRole(stamp.role);
@@ -36,8 +35,8 @@ export default function FinanceWorkspace({viewer,onSignOut,onAccessRevoked}:{vie
    stampRef.current=stamp.key;
    setData(snapshot.data);setBase(structuredClone(snapshot.data));setRevision(snapshot.revision);setRemote(false);setLoading(false);
   }catch(cause){if(mounted.current&&request===operation.current){setLoading(false);if(cause instanceof FinanceStoreError&&['42501','28000','401','PGRST301'].includes(cause.code)){revokeRef.current();return;}setMessage(cause instanceof Error?cause.message:'자료를 불러오지 못했습니다.');}}
- },[viewer.local]);
- useEffect(()=>{mounted.current=true;stampRef.current=null;const poll=viewer.local?null:startForegroundRefresh(signal=>refresh(signal));return()=>{mounted.current=false;operation.current++;poll?.stop()}},[refresh,viewer.local,viewer.email]);
+ },[viewer.local,setRole,setData,setBase,setRevision,setRemote,setLoading,setMessage]);
+ useEffect(()=>{const lifetime=operation;mounted.current=true;stampRef.current=null;const poll=viewer.local?null:startForegroundRefresh(signal=>refresh(signal));return()=>{mounted.current=false;lifetime.current++;poll?.stop()}},[refresh,viewer.local,viewer.email]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirtyRef.current){e.preventDefault();e.returnValue=''}};addEventListener('beforeunload',warn);return()=>removeEventListener('beforeunload',warn)},[]);
  const mutate=(next:FinanceData)=>{if(!editable||busy||loading)throw new Error('현재 수정할 수 없습니다. 연결 또는 권한을 확인해주세요.');assertValidFinanceData(next);operation.current++;dirtyRef.current=true;setData(next);setMessage('변경 내용을 상단 저장 버튼으로 확정하세요.');};
  const upsert=<K extends 'contracts'|'invoices'|'bankAccounts'|'bankTransactions'>(collection:K,value:FinanceData[K][number])=>{
@@ -92,10 +91,10 @@ function UnassignedInvoices({data,editable,onChange,onEdit}:{data:FinanceData;ed
  return <><p className="finance-hint">계산서를 해당 계약에 연결하세요. 매출·매입 구분이 같은 계약만 표시하며 자동으로 연결하지 않습니다.</p>{error&&<p className="finance-error" role="alert">{error}</p>}<div className="finance-table-wrap"><table className="finance-table finance-small-table"><thead><tr><th>구분·작성일</th><th>거래처·품목</th><th>금액</th><th>연결 계약</th><th>관리</th></tr></thead><tbody>{rows.map(i=><tr key={i.id}><td>{i.direction==='sale'?'매출':'매입'}<small>{i.issueDate}</small></td><td>{i.counterparty}<small>{i.itemName}</small></td><td className="numeric">{formatWon(i.totalAmount)}</td><td><select aria-label={`${i.itemName} 연결 계약`} value="" disabled={!editable} onChange={e=>connect(i.id,e.target.value)}><option value="">계약 선택</option>{data.contracts.filter(c=>c.direction===i.direction).map(c=><option key={c.id} value={c.id}>{c.name} · {c.counterparty}</option>)}</select></td><td>{editable&&<button className="ghost" onClick={()=>onEdit(i)}>수정</button>}</td></tr>)}{!rows.length&&<tr><td colSpan={5} className="finance-empty">계약 미연결 계산서가 없습니다.</td></tr>}</tbody></table></div></>;
 }
 function AllocationForm({data,invoiceId,bankId,onApply,onClose}:{data:FinanceData;invoiceId?:string;bankId?:string;onApply:(data:FinanceData)=>void;onClose:()=>void}){
- const [iid,setIid]=useState(invoiceId||''),[bid,setBid]=useState(bankId||''),[amount,setAmount]=useState(0),[error,setError]=useState('');
+ const [iid,setIid]=useState(invoiceId||''),[bid,setBid]=useState(bankId||''),[error,setError]=useState('');
  const invoice=data.invoices.find(i=>i.id===iid),bank=data.bankTransactions.find(t=>t.id===bid),related=data.allocations.filter(a=>(invoiceId&&a.invoiceId===invoiceId)||(bankId&&a.bankTransactionId===bankId));
  const invoiceRemainder=invoice?Math.abs(invoiceBalance(data,invoice.id).outstandingAmount):0,bankRemainder=bank?Math.abs(bankTransactionRemaining(data,bank.id)):0;
- useEffect(()=>setAmount(Math.min(invoiceRemainder,bankRemainder)),[iid,bid,invoiceRemainder,bankRemainder]);
+ const [amount,setAmount]=useScopedState(JSON.stringify([iid,bid,invoiceRemainder,bankRemainder]),()=>Math.min(invoiceRemainder,bankRemainder));
  const apply=()=>{try{const next=structuredClone(data);next.allocations.push({id:newFinanceId(),invoiceId:iid,bankTransactionId:bid,amount});assertValidFinanceData(next);onApply(next)}catch(cause){setError(cause instanceof Error?cause.message:'연결 내용을 확인하세요.')}};
  return <><div className="finance-form-grid"><label>세금계산서<select value={iid} onChange={e=>setIid(e.target.value)}><option value="">선택</option>{data.invoices.filter(i=>i.status!=='canceled').map(i=><option key={i.id} value={i.id}>{i.issueDate} · {i.counterparty} · {i.itemName} · {formatWon(invoiceBalance(data,i.id).outstandingAmount)}</option>)}</select></label><label>은행 거래<select value={bid} onChange={e=>setBid(e.target.value)}><option value="">선택</option>{data.bankTransactions.map(t=><option key={t.id} value={t.id}>{t.date} · {t.counterparty||t.memo||'표시명 없음'} · {formatWon(t.amount)} · {data.bankAccounts.find(a=>a.id===t.bankAccountId)?.name}</option>)}</select></label><MoneyField label="이번 연결 금액" value={amount} onChange={setAmount}/><p className="finance-hint">계산서 잔액 {formatWon(invoiceRemainder)}<br/>통장 미연결 {formatWon(bankRemainder)}</p></div>{related.length>0&&<div className="finance-allocation-list"><h3>기존 입금·지급</h3>{related.map(a=><div key={a.id}><span>{data.invoices.find(i=>i.id===a.invoiceId)?.itemName} · {data.bankTransactions.find(t=>t.id===a.bankTransactionId)?.date} · {formatWon(a.amount)}</span><button className="ghost" onClick={()=>{try{onApply({...structuredClone(data),allocations:data.allocations.filter(item=>item.id!==a.id)})}catch(cause){setError(cause instanceof Error?cause.message:'연결을 해제하지 못했습니다.')}}}>연결 해제</button></div>)}</div>}{error&&<p className="finance-error" role="alert">{error}</p>}<div className="finance-dialog-actions"><button className="ghost" onClick={onClose}>취소</button><button className="primary" disabled={!iid||!bid||amount<=0} onClick={apply}>연결 내용 반영</button></div></>;
 }

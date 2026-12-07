@@ -1,7 +1,7 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {verifyDemoBoundary,DEMO_USERS} from '../scripts/demo-boundary-probe.mjs';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { DEMO_USERS,verifyDemoBoundary } from '../scripts/demo-boundary-probe.mjs';
 const bytes=Buffer.from('SYNTHETIC_IMAGE_BYTES'),checksum=createHash('sha256').update(bytes).digest('hex');
 const fixture={origin:'binder-synthetic-v1',attachmentId:'00000000-0000-4000-8000-000000000001',path:'finance/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000003.png',checksum};
 const config={target:'demo',origin:'https://demo.example.invalid',supabaseUrl:`https://${'d'.repeat(20)}.supabase.co`,publishableKey:'sb_publishable_SYNTHETIC_KEY_ONLY'};
@@ -9,11 +9,11 @@ const expected={sourceCommit:'a'.repeat(40),sourceTree:'b'.repeat(64)};
 const users=Object.fromEntries(DEMO_USERS.map(role=>[role,{email:`binder-${role}@demo.invalid`,password:'SYNTHETIC'}]));
 function mock(fault=''){
  const calls:string[]=[];
- const transport:typeof fetch=async(input,options:any={})=>{
+ const transport:typeof fetch=async(input:RequestInfo|URL,options:RequestInit={})=>{
   const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);calls.push(url.href);assert.ok([config.origin,config.supabaseUrl].includes(url.origin));assert.equal(options.redirect,'error');
-  const actor=options.headers?.Authorization?.replace('Bearer SYNTHETIC_','')||'anonymous',json=(value:unknown,status=200)=>Response.json(value,{status});
+  const actor=new Headers(options.headers).get('Authorization')?.replace('Bearer SYNTHETIC_','')||'anonymous',json=(value:unknown,status=200)=>Response.json(value,{status});
   if(url.pathname==='/__binder/release')return Response.json({...expected,environment:'demo',...(fault==='version'?{sourceTree:'c'.repeat(64)}:{})},{headers:{'Cache-Control':'no-store','Content-Security-Policy':`connect-src ${config.supabaseUrl}`}});
-  if(url.pathname==='/auth/v1/token'){const role=JSON.parse(options.body).email.match(/^binder-(\w+)@/)[1];return role==='unverified'?json({},400):json({access_token:`SYNTHETIC_${role}`});}
+  if(url.pathname==='/auth/v1/token'){const role=JSON.parse(String(options.body)).email.match(/^binder-(\w+)@/)[1];return role==='unverified'?json({},400):json({access_token:`SYNTHETIC_${role}`});}
   if(url.pathname.endsWith('/binder_finance_role'))return json(actor);
   if(url.pathname.endsWith('/binder_finance_download'))return json({path:fixture.path,checksum,mimeType:'image/png'});
   if(url.pathname.endsWith('/binder_finance_snapshot'))return ['owner','editor','viewer'].includes(actor)?json({role:actor,data:{contracts:[{id:'SYNTHETIC_CONTRACT'}]}}):fault==='rpc-leak'?json({role:'owner'}):json({},403);

@@ -1,14 +1,15 @@
+type LaborMatrix=Record<string,Record<string,Record<string,import('../app/hr/labor-engine.ts').LaborMonthResult>>>;
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as XLSX from 'xlsx';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
-import {inspectInsuranceWorkbook,parseInsuranceSheets,noticeFromWorkbook} from '../app/hr/insurance-workbook.ts';
-import {priorRetirementMatcher} from '../app/hr/workbook-employees.ts';
-import {INSURANCE_TYPES,type InsuranceType,type InsuranceNotice,type NoticeAmounts} from '../app/hr/insurance.ts';
-import {calculatePayroll} from '../app/hr/payroll.ts';
-import {calculateLaborMonth,type LaborProject} from '../app/hr/labor-engine.ts';
-import {registerWorkbook,type WorkbookRepository} from '../app/hr/workbook-registration.ts';
+import { inspectInsuranceWorkbook,noticeFromWorkbook,parseInsuranceSheets } from '../app/hr/insurance-workbook.ts';
+import { INSURANCE_TYPES,type InsuranceNotice,type InsuranceType,type NoticeAmounts } from '../app/hr/insurance.ts';
+import { calculateLaborMonth,type LaborProject } from '../app/hr/labor-engine.ts';
+import { calculatePayroll } from '../app/hr/payroll.ts';
+import { priorRetirementMatcher } from '../app/hr/workbook-employees.ts';
+import { registerWorkbook,type WorkbookRepository } from '../app/hr/workbook-registration.ts';
 
 // Employment v2 stores the first non-working month: this person works in July.
 const employee={id:'departing',name:'검토가람',joined:'2030-01',left:'2030-08',salaries:{'2030-07':3000,'2030-08':3000,'2030-09':3000}};
@@ -50,7 +51,7 @@ for(const type of INSURANCE_TYPES)for(const extension of ['csv','xls','xlsx'] as
 
 test('all four registration paths preserve last-month amounts and never write an all-inactive later file',async()=>{
  for(const type of INSURANCE_TYPES){
-  let stored:InsuranceNotice[]=[],writes=0;
+  const stored:InsuranceNotice[]=[];let writes=0;
   const repository:WorkbookRepository={load:async()=>structuredClone(stored),loadNames:async()=>[],save:async(notice,version)=>{assert.equal(version,0);stored.push(structuredClone(notice));writes++;return notice;}};
   for(const month of ['2030-07','2030-08']){
    const book={...parseInsuranceSheets([sheet(type,[employee.name])],month,type,{skipName:priorRetirementMatcher(month,employees,[])}),hash:'b'.repeat(64)};
@@ -91,7 +92,7 @@ test('viewer DB calculation agrees at retirement boundary without changing rows 
   for(const name of ['20261125_posted_employment_omission.sql','20261125_deferred_insurance_forecast.sql'])await db.exec(readFileSync(new URL('../supabase/migrations/'+name,import.meta.url),'utf8'));
   await db.exec('revoke all on function binder_hr_labor_amounts(timestamptz) from public,anon;grant execute on function binder_hr_labor_amounts(timestamptz) to authenticated;');
   const snapshot=async()=>JSON.stringify((await db.query('select (select jsonb_agg(t) from app_state t) workspace,(select jsonb_agg(t) from hr_insurance_documents t) notices,(select jsonb_agg(t) from hr_employee_profiles t) profiles')).rows),before=await snapshot();
-  const result=(await db.query<any>('select binder_hr_labor_amounts($1) result',[time])).rows[0].result;
+  const result=(await db.query<{result:LaborMatrix}>('select binder_hr_labor_amounts($1) result',[time])).rows[0].result;
   for(const month of ['2030-07','2030-08','2030-09']){
    const local=calculateLaborMonth({employee,project,month,asOfDate:'2030-09-30',notices:['2030-07','2030-08','2030-09'].flatMap(notices),employment}),remote=result[project.id][employee.id][month];
    for(const key of ['amount','rate','kind','executableAmount','forecast'] as const)assert.equal(remote[key],local[key]);

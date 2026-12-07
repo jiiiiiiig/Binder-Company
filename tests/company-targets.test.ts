@@ -1,9 +1,9 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {selectCompanyTarget} from '../build/company-targets.mjs';
-import {validateEnvironment,createIsolatedFetch,securityHeaders} from '../app/environment.mjs';
-import {pendingReviews,PRODUCTION_CHECKS} from '../build/deployment-policy.mjs';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { createIsolatedFetch,securityHeaders,validateEnvironment } from '../app/environment.mjs';
+import { selectCompanyTarget } from '../build/company-targets.mjs';
+import { pendingReviews,PRODUCTION_CHECKS } from '../build/deployment-policy.mjs';
 
 const registry={
  demo:{origin:'https://demo.example.invalid',projectRef:'d'.repeat(20),workerName:'binder-demo'},
@@ -11,7 +11,7 @@ const registry={
  production:{origin:'https://safe.example.invalid',projectRef:'a'.repeat(20),workerName:'binder'},
 };
 const companies={primarySite:'company',production:{secondary:{origin:'https://binder.example.invalid',projectRef:'s'.repeat(20),workerName:'binder-secondary',customDomain:'binder.example.invalid'}}};
-const input=(entry:any)=>({target:'production',origin:entry.origin,supabaseUrl:`https://${entry.projectRef}.supabase.co`,publishableKey:'sb_publishable_EXAMPLE_KEY_ONLY',sourceCommit:'a'.repeat(40),sourceTree:'b'.repeat(64)});
+const input=(entry:{origin:string;projectRef:string})=>({target:'production',origin:entry.origin,supabaseUrl:`https://${entry.projectRef}.supabase.co`,publishableKey:'sb_publishable_EXAMPLE_KEY_ONLY',sourceCommit:'a'.repeat(40),sourceTree:'b'.repeat(64)});
 
 test('company builds and deployment ledgers are isolated while the demo remains shared code only',()=>{
  const safe=selectCompanyTarget(registry,companies,undefined,'production');

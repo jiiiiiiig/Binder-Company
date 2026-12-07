@@ -1,5 +1,5 @@
-import {parseInsuranceLayout,type ParsedInsurance,type PdfLayoutPage,type PdfLine,type PdfText} from './pdf-layout.ts';
-import {rasterTableLines} from './pdf-raster-grid.ts';
+import { parseInsuranceLayout,type ParsedInsurance,type PdfLayoutPage,type PdfLine,type PdfText } from './pdf-layout.ts';
+import { rasterTableLines } from './pdf-raster-grid.ts';
 
 export type OcrCell={text:string;confidence:number};
 export type OcrRectangle={left:number;top:number;right:number;bottom:number};
@@ -69,7 +69,7 @@ export async function readPensionImage(input:{image:{data:Uint8ClampedArray;widt
   if(!name&&!hasInk(image,cell(columns,1,top,bottom),scale)
     ||readings.some((reading,index)=>!norm(reading.text)&&!hasInk(image,cell(columns,index+4,top,bottom),scale)))fail('BLANK');
   const [total,employee,employer]=readings.map(integer);
-  rows.push({key:'row-'+nextSequence,name:/^[가-힣a-zA-Z·.()\-]+$/.test(name)?name:'',total,employee,employer,top,bottom,uncertain:sequence!==nextSequence||! /^[가-힣a-zA-Z·.()\-]+$/.test(name)||nameResult.confidence<96||readings.some(value=>value.confidence<98)||total===null||employee===null||employer===null||total!==employee+employer});nextSequence++;
+  rows.push({key:'row-'+nextSequence,name:/^[가-힣a-zA-Z·.()-]+$/.test(name)?name:'',total,employee,employer,top,bottom,uncertain:sequence!==nextSequence||! /^[가-힣a-zA-Z·.()-]+$/.test(name)||nameResult.confidence<96||readings.some(value=>value.confidence<98)||total===null||employee===null||employer===null||total!==employee+employer});nextSequence++;
  }
  if(!rows.length||Math.abs(tableBottom-tableEnd)>2.5)fail();
  // Only the validated staff table survives as text. Birth dates, income and company identifiers are discarded.
@@ -88,7 +88,7 @@ export function confirmImagePension(draft:ImagePensionDraft,corrections:ImagePen
  if([...omitRows].some(key=>!draft.rows.some(row=>row.key===key&&row.uncertain)))fail();
  for(const original of draft.rows){
   if(omitRows.has(original.key))continue;
-  const row=corrections.find(value=>value.key===original.key);if(!row||! /^[가-힣a-zA-Z·.()\-]+$/.test(norm(row.name))||![row.total,row.employee,row.employer].every(Number.isSafeInteger)||!Number.isSafeInteger(row.employee!+row.employer!)||row.total!==row.employee!+row.employer!)throw new Error('이름과 개인·회사 부담금, 합계를 확인해주세요. 빈칸을 0원으로 처리하지 않습니다.');
+  const row=corrections.find(value=>value.key===original.key);if(!row||! /^[가-힣a-zA-Z·.()-]+$/.test(norm(row.name))||![row.total,row.employee,row.employer].every(Number.isSafeInteger)||!Number.isSafeInteger(row.employee!+row.employer!)||row.total!==row.employee!+row.employer!)throw new Error('이름과 개인·회사 부담금, 합계를 확인해주세요. 빈칸을 0원으로 처리하지 않습니다.');
   const page=pages[original.page],columns=draft.columns[original.page];if(!page||columns?.length!==8)fail();
   for(const [index,value] of [[1,norm(row.name)],[4,row.total],[5,row.employee],[6,row.employer]] as const){const left=columns[index]*page.width,right=columns[index+1]*page.width;page.text.push({text:String(value),x:left+1,y:(original.top+original.bottom)/2-4,width:right-left-2,height:8});}
  }

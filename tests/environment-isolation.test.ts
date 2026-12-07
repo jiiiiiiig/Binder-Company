@@ -1,6 +1,6 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateEnvironment,assertBrowserOrigin,createIsolatedFetch,securityHeaders} from '../app/environment.mjs';
+import test from 'node:test';
+import { assertBrowserOrigin,createIsolatedFetch,securityHeaders,validateEnvironment } from '../app/environment.mjs';
 const registry={
  demo:{origin:'https://demo.example.invalid',projectRef:'d'.repeat(20),workerName:'binder-demo'},
  preview:{origin:'https://preview.example.invalid',projectRef:'d'.repeat(20),workerName:'binder-preview'},
@@ -20,7 +20,7 @@ test('demo and preview reject production endpoints and shared identities',()=>{
 });
 test('altered browser origin and cross-project direct fetch never reach transport',async()=>{
  const config=validateEnvironment(input(),registry);let calls=0;
- const transport=createIsolatedFetch(config,async(_url:any,options:any)=>{calls++;assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');return new Response('{}');});
+ const transport=createIsolatedFetch(config,async(_url:RequestInfo|URL,options:RequestInit={})=>{calls++;assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');return new Response('{}');});
  assert.throws(()=>assertBrowserOrigin(config,registry.production.origin));
  assert.throws(()=>transport(`${input('production').supabaseUrl}/rest/v1/app_state`));
  assert.equal(calls,0);await transport(`${config.supabaseUrl}/auth/v1/token`);assert.equal(calls,1);

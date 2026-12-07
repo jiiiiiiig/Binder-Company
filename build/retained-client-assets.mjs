@@ -1,8 +1,8 @@
-import {readFile,readdir,mkdir,writeFile,copyFile,lstat} from 'node:fs/promises';
-import {resolve,dirname,relative} from 'node:path';
-import {createHash} from 'node:crypto';
-import {loadCompanyTarget} from './company-targets.mjs';
-import {assertCandidate} from './release-flow.mjs';
+import { createHash } from 'node:crypto';
+import { copyFile,lstat,mkdir,readFile,readdir,writeFile } from 'node:fs/promises';
+import { dirname,relative,resolve } from 'node:path';
+import { loadCompanyTarget } from './company-targets.mjs';
+import { assertCandidate } from './release-flow.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export const RETAINED_CLIENT_LIMITS={releases:3,ageMs:7*86400000,files:1024,bytes:16000000};
 const safePath=path=>/^_next\/static\/(chunks|media)\/[A-Za-z0-9_./-]+\.(js|mjs|css)$/.test(path)&&!path.split('/').some(part=>part==='..'||part==='.'||!part);
@@ -59,7 +59,7 @@ export async function retainClientAssets(directory='dist',{root=process.cwd(),no
   }
   for(const item of planned.values()){
    const target=resolve(directory,'client',item.path);if(relative(resolve(directory,'client'),target).startsWith('..'))reject();
-   await mkdir(dirname(target),{recursive:true});await copyFile(item.input,target);const {input,...metadata}=item;retained.files.push(metadata);
+   await mkdir(dirname(target),{recursive:true});await copyFile(item.input,target);const {input,...metadata}=item;void input;retained.files.push(metadata);
   }
  }
  manifest.clientAssetRetentionVersion=1;manifest.retainedClientAssets=retained;

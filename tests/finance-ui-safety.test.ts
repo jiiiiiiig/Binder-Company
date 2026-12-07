@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync,readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname,resolve } from "node:path";
+import test from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import ts from "typescript";
-import { createElement, type ComponentType } from "react";
+import { createElement,type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { FinanceData, FinanceInvoice } from "../app/finance/model.ts";
+import ts from "typescript";
+import type { FinanceData,FinanceInvoice } from "../app/finance/model.ts";
 
 // Source guards complement (not replace) browser checks of auth/poll races. The SSR
 // loader keeps compilation in memory and rejects every DB/auth request outright.
@@ -103,10 +103,11 @@ function loadLocal(path: string): Record<string, unknown> {
   if (filename.endsWith(".css")) return {};
   const cached = moduleCache.get(filename);
   if (cached) return cached.exports;
-  const module = { exports: {} as Record<string, unknown> };
-  moduleCache.set(filename, module);
+  const fixtureModule = { exports: {} as Record<string, unknown> };
+  moduleCache.set(filename, fixtureModule);
   const source = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const localRequire = (specifier: string): unknown => {
+    if(specifier==="next/link")return nodeRequire(resolve(root,"node_modules/vinext/dist/shims/link.js"));
     if (!specifier.startsWith(".")) return nodeRequire(specifier);
     const base = resolve(dirname(filename), specifier);
     const resolved = [base, `${base}.ts`, `${base}.tsx`, `${base}.js`].find(candidate => existsSync(candidate));
@@ -114,8 +115,8 @@ function loadLocal(path: string): Record<string, unknown> {
     return loadLocal(resolved);
   };
   const execute = new vm.Script(`(function(exports,require,module,__filename,__dirname){${source}\n})`, { filename }).runInThisContext() as (...args: unknown[]) => void;
-  execute(module.exports, localRequire, module, filename, dirname(filename));
-  return module.exports;
+  execute(fixtureModule.exports, localRequire, fixtureModule, filename, dirname(filename));
+  return fixtureModule.exports;
 }
 const component = (path: string, name = "default") => loadLocal(path)[name] as ComponentType<Record<string, unknown>>;
 

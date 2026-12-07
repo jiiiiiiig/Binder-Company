@@ -1,9 +1,9 @@
-import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
-import {PGlite} from '@electric-sql/pglite';
-import {checkConnectionReadiness,validateReadinessProbe} from '../build/connection-readiness.mjs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { checkConnectionReadiness,validateReadinessProbe } from '../build/connection-readiness.mjs';
 const migration=readFileSync(new URL('../supabase/migrations/20261109_connection_health.sql',import.meta.url),'utf8');
 const digest=createHash('sha256').update(migration).digest('hex');
 const registry={demo:{projectRef:'abcdefghijklmnopqrst'},production:{projectRef:'zyxwvutsrqponmlkjihg'}};
@@ -13,14 +13,14 @@ test('constant readiness RPC is invoker-only and does not grant access to privat
   await db.exec("create role anon;create role authenticated;create table company_private(id int primary key,value text);insert into company_private values(1,'EXAMPLE_PRIVATE_VALUE');alter table company_private enable row level security;");
   await db.exec(migration);
   const attributes=(await db.query<{definer:boolean;config:string[];body:string}>("select prosecdef as definer,proconfig as config,prosrc as body from pg_proc where oid='public.binder_connection_health_v1()'::regprocedure")).rows[0];assert.equal(attributes.definer,false);assert.ok(attributes.config.includes('search_path=""'));assert.doesNotMatch(attributes.body,/company_private|auth\.|storage\./);
-  for(const role of ['anon','authenticated']){await db.exec('set role '+role);const health=(await db.query<{result:any}>('select binder_connection_health_v1() as result')).rows[0].result;assert.deepEqual(health,{ready:true,schemaVersion:1});await assert.rejects(db.query('select * from company_private'));await db.exec('reset role');}
+  for(const role of ['anon','authenticated']){await db.exec('set role '+role);const health=(await db.query<{result:unknown}>('select binder_connection_health_v1() as result')).rows[0].result;assert.deepEqual(health,{ready:true,schemaVersion:1});await assert.rejects(db.query('select * from company_private'));await db.exec('reset role');}
   assert.deepEqual((await db.query('select * from company_private')).rows,[{id:1,value:'EXAMPLE_PRIVATE_VALUE'}]);
   await assert.rejects(db.exec(migration));await db.exec('rollback');assert.equal((await db.query<{n:number}>('select count(*)::int as n from company_private')).rows[0].n,1);
  }finally{await db.close();}
 });
 test('readiness probe makes only one exact constant-RPC request with a publishable key and no session',async()=>{
- let calls=0;const result=await checkConnectionReadiness(input(),registry,async(url:any,options:any)=>{
-  calls++;assert.equal(url,'https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/binder_connection_health_v1');assert.equal(options.method,'POST');assert.equal(options.body,'{}');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(options.headers.Authorization,undefined);assert.ok(options.signal instanceof AbortSignal);return Response.json({ready:true,schemaVersion:1});
+ let calls=0;const result=await checkConnectionReadiness(input(),registry,async(url:RequestInfo|URL,options:RequestInit={})=>{
+  calls++;assert.equal(url,'https://abcdefghijklmnopqrst.supabase.co/rest/v1/rpc/binder_connection_health_v1');assert.equal(options.method,'POST');assert.equal(options.body,'{}');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(new Headers(options.headers).get('Authorization')??undefined,undefined);assert.ok(options.signal instanceof AbortSignal);return Response.json({ready:true,schemaVersion:1});
  });assert.equal(calls,1);assert.equal(result.ready,true);assert.equal(result.applicationRowsRequested,false);
 });
 test('a pre-existing overloaded RPC name stops the migration without replacing the function',async()=>{

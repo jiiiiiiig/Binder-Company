@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-// @ts-ignore Node's type-stripping test runner loads this TypeScript module directly.
-import {applyPatches, diffData, findConflicts, valueAt} from "../app/collaboration.ts";
+import { applyPatches,diffData,findConflicts,valueAt } from "../app/collaboration.ts";
 
 const base = {
   employees:[

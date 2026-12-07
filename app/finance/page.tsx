@@ -1,14 +1,15 @@
 "use client";
-import BrandMark from "../ui/BrandMark";
-import DemoLogin, {isDemoLoginEnvironment} from "../DemoLogin";
-import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import Link from 'next/link';
+import { useEffect,useRef,useState } from "react";
+import { googleOAuthOptions,oauthHashSession } from "../auth-flow";
+import DemoLogin,{ isDemoLoginEnvironment } from "../DemoLogin";
+import { connectionFailure,connectionTimeoutMessage,watchInitialConnection } from '../initial-connection';
 import { supabase } from "../supabase";
-import { googleOAuthOptions, oauthHashSession } from "../auth-flow";
-import {connectionFailure,connectionTimeoutMessage,watchInitialConnection} from '../initial-connection';
+import BrandMark from "../ui/BrandMark";
+import "./finance.css";
 import FinanceWorkspace from "./FinanceWorkspace";
 import { getFinanceAccess } from "./store";
-import "./finance.css";
 type Viewer = {
     userId: string;
     email: string;
@@ -23,6 +24,7 @@ export default function FinancePage() {
     const [connectionRetryRequired,setConnectionRetryRequired]=useState(false);
     const identity = useRef<string | null>(null), authGeneration = useRef(0);
     useEffect(() => {
+        const lifetime=authGeneration;
         let live = true, unsubscribe: (() => void) | undefined;
         const connection=watchInitialConnection(stage=>{
             if(!live)return;live=false;authGeneration.current++;
@@ -106,7 +108,7 @@ export default function FinancePage() {
             }
         };
         void init();
-        return () => { live = false; connection.cancel();authGeneration.current++; unsubscribe?.(); };
+        return () => { live = false; connection.cancel();lifetime.current++; unsubscribe?.(); };
     }, []);
     const signIn = async () => {
         setError("");
@@ -125,5 +127,5 @@ export default function FinancePage() {
     };
     if (viewer)
         return <FinanceWorkspace key={viewer.userId} viewer={viewer} onAccessRevoked={() => { authGeneration.current++; setViewer(null); setError("매출·매입 접근 권한을 다시 확인해야 합니다. 관리자에게 문의하거나 다시 로그인하세요."); }} onSignOut={async () => { authGeneration.current++; identity.current = null; await supabase.auth.signOut({ scope: "local" }); setViewer(null); setEmail(""); setError(""); }}/>;
-    return <main className="auth-page"><section className="auth-card"><div className="brand-lockup auth-brand"><BrandMark className="brand-symbol"/><h1 className="brand-title"><span>매출·매입관리</span><strong>BINDER <em>바인더</em></strong></h1></div><p>{connectionRetryRequired?'연결을 완료하지 못했습니다.':ready ? (demoAuth?'데모 계정으로 로그인하세요.':"허용된 Google 계정으로 로그인하세요.") : "안전한 연결을 확인하고 있습니다."}</p>{email && <p>{email}</p>}{error && <div className="auth-error" role="alert">{error}</div>}{connectionRetryRequired?<button type="button" className="google-login" onClick={()=>location.reload()}>연결 다시 확인</button>:<>{ready && !demoAuth &&<button type="button" className="google-login" onClick={() => void signIn()}><b>G</b>{email ? "다른 Google 계정 선택" : "Google 계정 선택하여 로그인"}</button>}{ready&&<DemoLogin/>}</>}<a className="finance-auth-back" href="/">HR·과제관리로 이동</a></section></main>;
+    return <main className="auth-page"><section className="auth-card"><div className="brand-lockup auth-brand"><BrandMark className="brand-symbol"/><h1 className="brand-title"><span>매출·매입관리</span><strong>BINDER <em>바인더</em></strong></h1></div><p>{connectionRetryRequired?'연결을 완료하지 못했습니다.':ready ? (demoAuth?'데모 계정으로 로그인하세요.':"허용된 Google 계정으로 로그인하세요.") : "안전한 연결을 확인하고 있습니다."}</p>{email && <p>{email}</p>}{error && <div className="auth-error" role="alert">{error}</div>}{connectionRetryRequired?<button type="button" className="google-login" onClick={()=>location.reload()}>연결 다시 확인</button>:<>{ready && !demoAuth &&<button type="button" className="google-login" onClick={() => void signIn()}><b>G</b>{email ? "다른 Google 계정 선택" : "Google 계정 선택하여 로그인"}</button>}{ready&&<DemoLogin/>}</>}<Link className="finance-auth-back" href="/" prefetch={false}>HR·과제관리로 이동</Link></section></main>;
 }

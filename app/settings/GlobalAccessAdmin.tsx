@@ -1,10 +1,11 @@
 "use client";
-import WorkspaceHeading from "../ui/WorkspaceHeading";
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {supabase} from '../supabase';
+import { useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import { getFinanceAccess,loadMembers,upsertMember } from '../finance/store';
 import ModuleNav from '../ModuleNav';
-import {getFinanceAccess,loadMembers,upsertMember} from '../finance/store';
-import {accessEmail,accessMap,combineAccessRows,hrCasIdentity,isSettingsOwner,planAccessRow,sameHrBase,SETTINGS_OWNER,type AccessChoice,type FinanceAccessRow,type GlobalAccessRow,type HrAccessRow,type HrChoice} from './access-state';
+import { supabase } from '../supabase';
+import { useScopedState } from "../ui/useScopedState";
+import WorkspaceHeading from "../ui/WorkspaceHeading";
+import { accessEmail,accessMap,combineAccessRows,hrCasIdentity,isSettingsOwner,planAccessRow,sameHrBase,SETTINGS_OWNER,type AccessChoice,type FinanceAccessRow,type GlobalAccessRow,type HrAccessRow,type HrChoice } from './access-state';
 
 type Props={email:string;name:string;local:boolean;onSignOut:()=>Promise<void>;onAccessDenied:()=>void};
 const causeText=(cause:unknown)=>cause instanceof Error?cause.message:'요청 결과를 확인하지 못했습니다.';
@@ -14,23 +15,26 @@ async function readHr():Promise<HrAccessRow[]>{
  if(error)throw Object.assign(new Error(error.message),{code:error.code});return (data||[]) as HrAccessRow[];
 }
 export default function GlobalAccessAdmin({email,name,local,onSignOut,onAccessDenied}:Props){
- const [rows,setRows]=useState<GlobalAccessRow[]>([]),[baseHr,setBaseHr]=useState<HrAccessRow[]>([]),[baseFinance,setBaseFinance]=useState<FinanceAccessRow[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[failures,setFailures]=useState<string[]>([]),[newEmail,setNewEmail]=useState(''),[newName,setNewName]=useState(''),[attention,setAttention]=useState(0);
- const mounted=useRef(true),operation=useRef(0),dirtyRef=useRef(false),busyRef=useRef(false),deniedRef=useRef(onAccessDenied);deniedRef.current=onAccessDenied;
+ const [rows,setRows]=useState<GlobalAccessRow[]>([]),[baseHr,setBaseHr]=useState<HrAccessRow[]>([]),[baseFinance,setBaseFinance]=useState<FinanceAccessRow[]>([]),[loading,setLoading]=useScopedState(`${local}:${email}`,()=>true),[busy,setBusy]=useState(false),[message,setMessage]=useScopedState(`${local}:${email}`,()=>'' ),[failures,setFailures]=useScopedState<string[]>(`${local}:${email}`,()=>[]),[newEmail,setNewEmail]=useState(''),[newName,setNewName]=useState(''),[attention,setAttention]=useState(0);
+ const mounted=useRef(true),operation=useRef(0),dirtyRef=useRef(false),busyRef=useRef(false),deniedRef=useRef(onAccessDenied);useLayoutEffect(()=>{deniedRef.current=onAccessDenied;},[onAccessDenied]);
  const hrMap=useMemo(()=>accessMap(baseHr),[baseHr]),financeMap=useMemo(()=>accessMap(baseFinance),[baseFinance]);
  const plans=useMemo(()=>rows.map(row=>({row,plan:planAccessRow(row,hrMap.get(row.email),financeMap.get(row.email),email)})),[rows,hrMap,financeMap,email]);
- const changed=plans.filter(item=>item.plan.hr||item.plan.finance),hasAddDraft=!!(newEmail.trim()||newName.trim()),dirty=changed.length>0||hasAddDraft;dirtyRef.current=dirty;busyRef.current=busy;
- const load=useCallback(async()=>{
+ const changed=plans.filter(item=>item.plan.hr||item.plan.finance),hasAddDraft=!!(newEmail.trim()||newName.trim()),dirty=changed.length>0||hasAddDraft;useLayoutEffect(()=>{dirtyRef.current=dirty;busyRef.current=busy;},[dirty,busy]);
+ const load=useCallback(()=>{
   if(dirtyRef.current||busyRef.current)return;
-  const request=++operation.current;setLoading(true);setMessage('');setFailures([]);
-  try{
-   const hr=local?[{email:email,display_name:'관리자',role:'admin' as const,active:true}]:await readHr();
+  const request=++operation.current;
+  const read=async()=>{
+   const hr=local?[{email,display_name:'관리자',role:'admin' as const,active:true}]:await readHr();
    const finance=local?[]:await loadMembers();
+   return {hr,finance};
+  };
+  return read().then(({hr,finance})=>{
    if(!mounted.current||request!==operation.current)return;
    const combined=combineAccessRows(hr,finance,email);setBaseHr(hr);setBaseFinance(finance);setRows(combined);
-  }catch(cause){if(mounted.current&&request===operation.current){setMessage(causeText(cause));if(denied(cause))deniedRef.current();}}
-  finally{if(mounted.current&&request===operation.current)setLoading(false);}
- },[local,email]);
- useEffect(()=>{mounted.current=true;void load();return()=>{mounted.current=false;operation.current++;}},[load]);
+  }).catch((cause:unknown)=>{if(mounted.current&&request===operation.current){setMessage(causeText(cause));if(denied(cause))deniedRef.current();}})
+   .finally(()=>{if(mounted.current&&request===operation.current)setLoading(false);});
+ },[local,email,setLoading,setMessage]);
+ useEffect(()=>{const lifetime=operation;mounted.current=true;void load();return()=>{mounted.current=false;lifetime.current++;}},[load]);
  useEffect(()=>{const before=(event:BeforeUnloadEvent)=>{if(dirtyRef.current||busyRef.current){event.preventDefault();event.returnValue='';}};addEventListener('beforeunload',before);return()=>removeEventListener('beforeunload',before);},[]);
  const navigate=(href:string)=>{if(dirty||busy){setMessage('현재 설정의 변경사항을 먼저 저장하거나 취소하세요.');setAttention(n=>n+1);return;}location.assign(href);};
  const patch=(target:string,change:Partial<GlobalAccessRow>)=>{if(busy||loading||isSettingsOwner(target,email))return;setRows(current=>current.map(row=>row.email===target?{...row,...change}:row));};
@@ -88,7 +92,7 @@ export default function GlobalAccessAdmin({email,name,local,onSignOut,onAccessDe
  };
  return <main className="settings-root binder-workspace"><header className="topbar"><WorkspaceHeading area="업무 공간" title="전체 설정"/><div className="settings-identity"><span>{name} · {email}</span><button className="ghost" disabled={busy} onClick={()=>{if(dirty){setMessage('변경사항을 먼저 저장하거나 취소하세요.');setAttention(n=>n+1);}else void onSignOut();}}>로그아웃</button></div></header><ModuleNav active="settings" email={local?SETTINGS_OWNER:email} hrAllowed financeAllowed onNavigate={navigate}/>
  <section className="settings-access"><div className="section-head"><div><h2>사용자 권한</h2><p>각 업무의 접근 권한을 별도로 설정합니다. 변경한 항목만 저장합니다.</p></div></div>
- <div className={`settings-save-bar ${dirty?'has-changes':''} ${attention?`save-nudge-${attention%2}`:''}`}><div><strong>{loading?'허용 명단을 불러오는 중…':hasAddDraft?'새 사용자를 명단에 추가해주세요.':dirty?`저장하지 않은 사용자 ${changed.length}명`:'최신 저장값과 동일합니다.'}</strong>{local&&<small>로컬 미리보기 · 운영 권한은 변경하지 않습니다.</small>}</div><div className="settings-actions"><button className="ghost" disabled={loading||busy||dirty} onClick={()=>void load()}>새로고침</button><button className="ghost" disabled={loading||busy||!dirty} onClick={discard}>수정 취소</button><button className="primary save-target" disabled={loading||busy||!dirty} onClick={()=>void save()}>{busy?'저장 중…':'변경사항 저장'}</button></div></div>
+ <div className={`settings-save-bar ${dirty?'has-changes':''} ${attention?`save-nudge-${attention%2}`:''}`}><div><strong>{loading?'허용 명단을 불러오는 중…':hasAddDraft?'새 사용자를 명단에 추가해주세요.':dirty?`저장하지 않은 사용자 ${changed.length}명`:'최신 저장값과 동일합니다.'}</strong>{local&&<small>로컬 미리보기 · 운영 권한은 변경하지 않습니다.</small>}</div><div className="settings-actions"><button className="ghost" disabled={loading||busy||dirty} onClick={()=>{setLoading(true);setMessage('');setFailures([]);void load();}}>새로고침</button><button className="ghost" disabled={loading||busy||!dirty} onClick={discard}>수정 취소</button><button className="primary save-target" disabled={loading||busy||!dirty} onClick={()=>void save()}>{busy?'저장 중…':'변경사항 저장'}</button></div></div>
  <form className="settings-add" onSubmit={event=>{event.preventDefault();add();}}><label>이름<input value={newName} disabled={busy||loading} onChange={event=>setNewName(event.target.value)}/></label><label>이메일<input type="email" required value={newEmail} disabled={busy||loading} onChange={event=>setNewEmail(event.target.value)} placeholder="fixture-user-004@example.invalid"/></label><button className="ghost" disabled={busy||loading}>명단에 추가</button></form>
  {message&&<p className="settings-message" role="status">{message}</p>}{failures.length>0&&<ul className="settings-failures" role="alert">{failures.map((failure,index)=><li key={index}>{failure}</li>)}</ul>}
  <div className="settings-table-wrap"><table className="settings-table"><thead><tr><th>이름</th><th>이메일</th><th>HR·과제관리</th><th>매출·매입관리</th><th>관리</th></tr></thead><tbody>{loading?<tr><td colSpan={5}>불러오는 중입니다.</td></tr>:rows.map(row=>{const owner=isSettingsOwner(row.email,email),newRow=!hrMap.has(row.email)&&!financeMap.has(row.email);return <tr key={row.email}><td><input aria-label={`${row.email} 이름`} value={row.name} disabled={owner||busy} onChange={event=>patch(row.email,{name:event.target.value})}/></td><td>{row.email}{owner&&<small>관리자 본인 · 고정</small>}</td><td>{owner?<span className="settings-owner">관리자</span>:<select aria-label={`${row.email} HR·과제관리 권한`} value={row.hr} disabled={busy} onChange={event=>patch(row.email,{hr:event.target.value as HrChoice})}><option value="none">권한 없음</option><option value="viewer">조회 전용</option><option value="editor">수정 가능</option>{row.hr==='admin'&&<option value="admin" disabled>기존 관리자 · 유지</option>}</select>}</td><td>{owner?<span className="settings-owner">관리자</span>:<select aria-label={`${row.email} 매출·매입관리 권한`} value={row.finance} disabled={busy} onChange={event=>patch(row.email,{finance:event.target.value as AccessChoice})}><option value="none">권한 없음</option><option value="viewer">조회 전용</option><option value="editor">수정 가능</option></select>}</td><td>{!owner&&newRow?<button className="ghost" disabled={busy} onClick={()=>setRows(current=>current.filter(item=>item.email!==row.email))}>추가 취소</button>:<span>—</span>}</td></tr>;})}</tbody></table></div><p className="settings-help">권한 없음으로 저장하면 해당 업무 접근만 중지합니다. 계정과 기존 업무 자료는 삭제하지 않습니다.</p></section></main>;

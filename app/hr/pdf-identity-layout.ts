@@ -1,4 +1,4 @@
-import type {PdfLayoutPage, PdfLine, PdfText} from './pdf-layout.ts';
+import type { PdfLayoutPage,PdfLine,PdfText } from './pdf-layout.ts';
 
 export type EvidenceBand={page:number;top:number;bottom:number;left:number;right:number};
 export type EvidencePerson={key:string;name:string;fragments:EvidenceBand[]};
@@ -69,7 +69,7 @@ export function parseIdentityLayout(layouts:PdfLayoutPage[]):IdentityLayout{
    const top=table.edges[i],bottom=table.edges[i+1];if(bottom-top<3)continue;
    const tokens=words(page,table.nameLeft,table.nameRight,top,bottom),name=norm(tokens.map(t=>t.text).join(''));
    const fragment={page:pageIndex,top,bottom,left:table.left,right:table.right};
-   if(name&&/^[\p{L}·.()\-]+$/u.test(name)&&!/^(합계|총계|소계|안내|계)$/.test(name)&&!evidenceNameHeader(name)&&tokens.every(t=>t.confidence===undefined||t.confidence>=95)){
+   if(name&&/^[\p{L}·.()-]+$/u.test(name)&&!/^(합계|총계|소계|안내|계)$/.test(name)&&!evidenceNameHeader(name)&&tokens.every(t=>t.confidence===undefined||t.confidence>=95)){
     const person={key:'row-'+(people.length+1),name,fragments:[fragment]};people.push(person);last={person,table,page:pageIndex,bottom};
    }else{
     // Health and care share one employee name cell. A clipped cell at the next

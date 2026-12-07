@@ -1,12 +1,12 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
+import { useMemo,useState } from "react";
+import { useScopedState } from '../ui/useScopedState';
+import "./finance-overview.css";
 import { formatWon } from "./FinanceForms";
 import {
-  assertValidFinanceData, bankTransactionRemaining, computeForecast, evidenceChecklist,
-  financeToday, invoiceBalance, matchSuggestions, type FinanceData, type FinanceInvoice,
+assertValidFinanceData,bankTransactionRemaining,computeForecast,evidenceChecklist,
+financeToday,invoiceBalance,matchSuggestions,type FinanceData,type FinanceInvoice,
 } from "./model";
-import "./finance-overview.css";
 
 export interface FinanceOverviewProps {
   data: FinanceData;
@@ -77,7 +77,7 @@ export default function FinanceOverview({ data, editable, search, onAllocate, on
   const [unsettledOnly, setUnsettledOnly] = useState(false);
   const [periodYear, setPeriodYear] = useState<"all" | number>("all");
   const [forecastYear, setForecastYear] = useState(currentYear);
-  const [rowsShown, setRowsShown] = useState(100);
+  const [rowsShown, setRowsShown] = useScopedState(JSON.stringify([direction,unsettledOnly,periodYear,search]),()=>100);
   const projection = useMemo(() => financeOverviewProjection(data, { direction, unsettledOnly, year: periodYear, search }), [data, direction, unsettledOnly, periodYear, search]);
   const forecast = useMemo(() => computeForecast(data, forecastYear), [data, forecastYear]);
   const suggestions = useMemo(() => matchSuggestions(data), [data]);
@@ -88,7 +88,6 @@ export default function FinanceOverview({ data, editable, search, onAllocate, on
   const forecastEnds = [currentYear, Math.min(2199, currentYear + 1), forecastYear, ...data.contracts.flatMap(item => [Number(item.startDate.slice(0, 4)), ...(item.endDate ? [Number(item.endDate.slice(0, 4))] : [])]), ...years];
   const firstYear = Math.max(1900, Math.min(...forecastEnds)), lastYear = Math.min(2199, Math.max(...forecastEnds));
   const forecastYears = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => lastYear - index);
-  useEffect(() => setRowsShown(100), [direction, unsettledOnly, periodYear, search]);
 
   return <section className="finance-overview">
     <div className="finance-section-head finance-overview-head"><div><h2>전체 현황</h2><p>미정산 금액은 전체 기간 기준입니다.</p></div><div className="finance-overview-head-actions"><button type="button" className="ghost" onClick={onOpenContracts}>계약·거래 관리</button><button type="button" className="ghost" onClick={onOpenBank}>계좌·미연결 입출금</button></div></div>

@@ -1,6 +1,6 @@
-import {applyPatches,diffData,pathsOverlap,valueAt,type DataPatch} from './collaboration.ts';
+import { applyPatches,diffData,pathsOverlap,valueAt,type DataPatch } from './collaboration.ts';
 type Projects={projects:{id:string}[]};
-const editable=<T extends object>(value:T)=>{const {history:_,...rest}=value as T&{history?:unknown};return rest;};
+const editable=<T extends object>(value:T)=>{const {history:_,...rest}=value as T&{history?:unknown};void _;return rest;};
 const isProject=(patch:DataPatch,id:string)=>patch.path[0]?.type==='property'&&patch.path[0].key==='projects'&&patch.path[1]?.type==='key'&&patch.path[1].key==='id'&&patch.path[1].value===id;
 /** Persist only this project's intentional edits, including work done before opening its dialog. */
 export function projectSavePatches<T extends Projects>(base:T,current:T,opened:{id:string},draft:{id:string},isNew=false){

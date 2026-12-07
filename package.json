@@ -1,6 +1,6 @@
 {
   "name": "binder-company",
-  "version": "1.1.9",
+  "version": "1.1.10",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -12,7 +12,7 @@
     "start": "node scripts/run-app.mjs start",
     "test": "node scripts/verify-masked.mjs",
     "test:domain": "node scripts/verify-masked.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "lint": "eslint . --max-warnings 0",
     "test:security": "node scripts/verify-masked.mjs tests/environment-isolation.test.ts tests/security-boundary.test.ts tests/deployment-policy.test.ts tests/demo-boundary-probe.test.ts tests/demo-bootstrap.test.ts",
     "test:integration": "node scripts/local-http-qa.mjs",
     "demo:prepare": "node scripts/prepare-demo-package.mjs"

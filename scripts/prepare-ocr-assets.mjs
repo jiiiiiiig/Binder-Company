@@ -1,9 +1,9 @@
-import {readFile,writeFile,mkdir,realpath} from 'node:fs/promises';
-import {resolve,dirname} from 'node:path';
-import {createRequire} from 'node:module';
-import {createHash} from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { mkdir,readFile,realpath,writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname,resolve } from 'node:path';
 try{
- const root=process.cwd(),require=createRequire(await realpath(resolve('node_modules/tesseract.js/package.json'))),core=dirname(require.resolve('tesseract.js-core/package.json'));
+ const require=createRequire(await realpath(resolve('node_modules/tesseract.js/package.json'))),core=dirname(require.resolve('tesseract.js-core/package.json'));
  const tesseract=JSON.parse(await readFile('node_modules/tesseract.js/package.json','utf8')),corePackage=JSON.parse(await readFile(resolve(core,'package.json'),'utf8'));if(tesseract.version!=='7.0.0'||corePackage.version!=='7.0.0')throw 0;
  const inputs=[{source:'node_modules/tesseract.js/dist/worker.min.js',target:'worker.min.js',package:'tesseract.js@7.0.0'},{source:'node_modules/tesseract.js/LICENSE.md',target:'TESSERACT-LICENSE.txt',package:'tesseract.js@7.0.0'},{source:resolve(core,'LICENSE'),target:'CORE-LICENSE.txt',package:'tesseract.js-core@7.0.0'}];
  for(const mode of ['','-simd','-relaxedsimd'])for(const suffix of ['','-lstm']){const name='tesseract-core'+mode+suffix+'.wasm.js';inputs.push({source:resolve(core,name),target:'core/'+name,package:'tesseract.js-core@7.0.0'});}

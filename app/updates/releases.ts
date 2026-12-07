@@ -1,7 +1,8 @@
 /** User-facing versions belong to source releases, independently of DB/user data. */
-export const APP_VERSION='1.1.9';
+export const APP_VERSION='1.1.10';
 export const releases=[
- {version:APP_VERSION,changeType:'patch',date:'2026-12-07',title:'회사 전달용 소스 정리',changes:['화면·상태·저장·계산의 책임을 분리하고 호스팅 연결 설정을 회사별로 준비하도록 정리합니다.','사용하지 않는 화면·자산을 제거하고 의존성 보안 권고를 반영합니다.']},
+ {version:APP_VERSION,changeType:'patch',date:'2026-12-07',title:'정적 검사와 상태 처리 정리',changes:['불명확한 자료형·미사용 선언·React 상태 처리·접근성 지적을 정리하고 정적 검사에서 경고도 허용하지 않도록 합니다.','입력·계산·저장·복원·출력 규칙을 유지하며 이전 전달본과 결과를 비교합니다.']},
+ {version:'1.1.9',changeType:'patch',date:'2026-12-07',title:'회사 전달용 소스 정리',changes:['화면·상태·저장·계산의 책임을 분리하고 호스팅 연결 설정을 회사별로 준비하도록 정리합니다.','사용하지 않는 화면·자산을 제거하고 의존성 보안 권고를 반영합니다.']},
  {version:'1.1.8',changeType:'patch',date:'2026-11-27',title:'과제 설명과 수정 이력 화면 정리',changes:[
   '과제명·과제정보 안내 글자를 덜어내고 별명·상태·설명을 정돈하며, 수정 이력은 선택 도구 옆에, 취소·저장은 오른쪽에 배치합니다.',
   '수정 이력 패널의 폭·글자·변경값 비교·복원 안내를 공통 디자인으로 정리합니다.',

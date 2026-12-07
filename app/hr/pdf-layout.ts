@@ -1,6 +1,6 @@
-import type { InsuranceType, NoticeAmounts } from './insurance.ts';
+import type { InsuranceType,NoticeAmounts } from './insurance.ts';
 import type { EvidenceTable } from './pdf-evidence-table.ts';
-import {readHealthPairs} from './pdf-health-pairs.ts';
+import { readHealthPairs } from './pdf-health-pairs.ts';
 
 export type PdfText = { text: string; x: number; y: number; width: number; height: number; confidence?: number };
 export type PdfLine = { x1: number; y1: number; x2: number; y2: number };
@@ -281,7 +281,7 @@ export function parseInsuranceLayout(pages:PdfLayoutPage[],type:InsuranceType,sk
         }
         continue;
       }
-      if(!/^[가-힣a-zA-Z·.()\-]+$/.test(name))throw new Error(`직원 이름을 확인하지 못했습니다. ${pageIndex+1}페이지 ${Math.round(top)}~${Math.round(bottom)} 위치`);
+      if(!/^[가-힣a-zA-Z·.()-]+$/.test(name))throw new Error(`직원 이름을 확인하지 못했습니다. ${pageIndex+1}페이지 ${Math.round(top)}~${Math.round(bottom)} 위치`);
       const missingAmount=type==='employment'?values[0].length<4:values.some(value=>!value.length);
       if(skipBlankRows&&missingAmount){skippedRows++;continue;}
       let source:NoticeAmounts;

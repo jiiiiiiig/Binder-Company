@@ -1,13 +1,13 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {releaseId,assertCandidate,assertReleaseApproval,assertFreeTier,assertSchemaReview,assertPromotion,executionConfig,demoApproval} from '../build/release-flow.mjs';
+import test from 'node:test';
+import { assertCandidate,assertFreeTier,assertPromotion,assertReleaseApproval,assertSchemaReview,demoApproval,executionConfig,releaseId } from '../build/release-flow.mjs';
 const now=Date.parse('2026-11-03T00:00:00Z');
 const candidate=(extra:Record<string,unknown>={})=>{const data={schemaVersion:1,operation:'deploy',environment:'production',sourceBranch:'security/review',sourceCommit:'a'.repeat(40),sourceTree:'b'.repeat(64),templateSha256:'c'.repeat(64),migrationSetSha256:'d'.repeat(64),artifactSha256:'e'.repeat(64),worker:'binder',origin:'https://operating.example.invalid',projectRef:'p'.repeat(20),accountId:'1'.repeat(32),previousReleaseId:'previous',...extra};return {...data,releaseId:releaseId(data)};};
 test('production is pinned to an approved version, current baseline, form and verified demo',()=>{
  const next=candidate(),previous={releaseId:'previous',environment:'production',worker:next.worker,origin:next.origin,projectRef:next.projectRef,versionId:'1'.repeat(36),verified:true};
  const demo={...next,environment:'demo',worker:'binder-demo',origin:'https://demo.example.invalid',projectRef:'q'.repeat(20),verificationContext:'reviewed-local-release',versionVerified:true,authorizationVerified:true,storageVerified:true,verified:true};
  assert.doesNotThrow(()=>assertPromotion(next,demo,previous));
- for(const field of ['sourceCommit','sourceTree','templateSha256','migrationSetSha256','projectRef'])assert.throws(()=>assertPromotion(next,{...demo,[field]:next[field as keyof typeof next]===(demo as any)[field]?'f'.repeat(64):next[field as keyof typeof next]},previous));
+ for(const field of ['sourceCommit','sourceTree','templateSha256','migrationSetSha256','projectRef'])assert.throws(()=>assertPromotion(next,{...demo,[field]:next[field as keyof typeof next]===(demo as Record<string,unknown>)[field]?'f'.repeat(64):next[field as keyof typeof next]},previous));
  assert.throws(()=>assertPromotion(next,{...demo,verificationContext:'approved-local-demo'},previous));assert.throws(()=>assertPromotion(next,demo,null));
  assert.throws(()=>assertPromotion(next,demo,{...previous,releaseId:'changed'}));
 });

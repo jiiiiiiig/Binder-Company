@@ -1,7 +1,7 @@
 "use client";
-import {useMemo,useRef,useState} from 'react';
-import {assertValidFinanceData,creditOffsetSuggestions,invoiceBalance,type FinanceData,type FinanceCreditOffset,type FinanceInvoice} from './model';
-import {MoneyField,formatWon,newFinanceId} from './FinanceForms';
+import { useMemo,useState } from 'react';
+import { MoneyField,formatWon,newFinanceId } from './FinanceForms';
+import { assertValidFinanceData,creditOffsetSuggestions,invoiceBalance,type FinanceCreditOffset,type FinanceData,type FinanceInvoice } from './model';
 
 const partyKey=(value:string)=>value.normalize('NFKC').replace(/\s/g,'').toLowerCase();
 const describe=(invoice:FinanceInvoice|undefined)=>invoice?`${invoice.issueDate} · ${invoice.counterparty} · ${invoice.itemName} · ${formatWon(invoice.totalAmount)}`:'계산서 확인 필요';
@@ -9,7 +9,7 @@ const message=(cause:unknown)=>cause instanceof Error?cause.message:'상계 내�
 
 /** Local editing of invoice-to-credit offsets. Bank settlements/refunds are a separate workflow. */
 export default function FinanceCreditOffsetPanel({data,creditInvoiceId,onApply,onClose}:{data:FinanceData;creditInvoiceId?:string;onApply:(next:FinanceData)=>void;onClose:()=>void}){
- const initial=useRef(JSON.stringify(data.creditOffsets||[]));
+ const [initial]=useState(()=>JSON.stringify(data.creditOffsets||[]));
  const [offsets,setOffsets]=useState<FinanceCreditOffset[]>(()=>(data.creditOffsets||[]).map(row=>({...row}))),[creditId,setCreditId]=useState(creditInvoiceId||''),[invoiceId,setInvoiceId]=useState(''),[amount,setAmount]=useState(0),[error,setError]=useState('');
  const draft=useMemo<FinanceData>(()=>({...data,creditOffsets:offsets}),[data,offsets]);
  const verification=useMemo(()=>{try{assertValidFinanceData(draft);return {suggestions:creditOffsetSuggestions(draft),error:''};}catch(cause){return {suggestions:[],error:message(cause)};}},[draft]);
@@ -19,9 +19,9 @@ export default function FinanceCreditOffsetPanel({data,creditInvoiceId,onApply,o
  let creditBalance:ReturnType<typeof invoiceBalance>|null=null,originalBalance:ReturnType<typeof invoiceBalance>|null=null,balanceError='';
  try{if(credit)creditBalance=invoiceBalance(draft,credit.id);if(invoice)originalBalance=invoiceBalance(draft,invoice.id);}catch(cause){balanceError=message(cause);}
  const creditAvailable=Math.abs(creditBalance?.outstandingAmount||0),originalAvailable=Math.max(0,originalBalance?.outstandingAmount||0),maximum=Math.min(creditAvailable,originalAvailable);
- const dirty=JSON.stringify(offsets)!==initial.current;
+ const dirty=JSON.stringify(offsets)!==initial;
  const suggestions=verification.suggestions.filter(item=>!creditId||item.creditInvoiceId===creditId);
- const stale=JSON.stringify(data.creditOffsets||[])!==initial.current;
+ const stale=JSON.stringify(data.creditOffsets||[])!==initial;
  function add(){
   setError('');try{
    if(stale)throw new Error('상계 목록이 다른 작업에서 변경되었습니다. 닫고 최신 자료로 다시 열어주세요.');

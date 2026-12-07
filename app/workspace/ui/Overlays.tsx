@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect,useRef } from "react";
 import { createPortal } from "react-dom";
 
 export function useOverlayLifecycle(close: () => void) {
@@ -49,8 +49,18 @@ export function ActivityShell({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    panel.current?.querySelector<HTMLButtonElement>("header button")?.focus();
+    const node=panel.current;
+    const trap=(event:KeyboardEvent)=>{
+      if(event.key!=="Tab"||!node)return;
+      const controls=Array.from(node.querySelectorAll<HTMLElement>("button:not([disabled]), select:not([disabled]), summary, a[href]")).filter(control=>control.getClientRects().length>0);
+      const first=controls[0],last=controls.at(-1);
+      if(event.shiftKey&&event.target===first){event.preventDefault();last?.focus();}
+      else if(!event.shiftKey&&event.target===last){event.preventDefault();first?.focus();}
+    };
+    node?.addEventListener("keydown",trap);
+    node?.querySelector<HTMLButtonElement>("header button")?.focus();
     return () => {
+      node?.removeEventListener("keydown",trap);
       if (opener?.isConnected) opener.focus();
     };
   }, []);
@@ -68,25 +78,10 @@ export function ActivityShell({
         ref={panel}
         className="activity-panel"
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label={title}
-        onKeyDown={(event) => {
-          if (event.key !== "Tab") return;
-          const controls = Array.from(
-            event.currentTarget.querySelectorAll<HTMLElement>(
-              "button:not([disabled]), select:not([disabled]), summary, a[href]",
-            ),
-          ).filter((control) => control.getClientRects().length > 0);
-          const first = controls[0],
-            last = controls.at(-1);
-          if (event.shiftKey && event.target === first) {
-            event.preventDefault();
-            last?.focus();
-          } else if (!event.shiftKey && event.target === last) {
-            event.preventDefault();
-            first?.focus();
-          }
-        }}
+
       >
         <header>
           <div>
@@ -135,6 +130,7 @@ export function PopupShell({
       <div
         className="modal wide-modal"
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label={title}
       >

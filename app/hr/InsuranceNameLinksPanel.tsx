@@ -1,13 +1,15 @@
 "use client";
-import {useEffect,useState} from 'react';
-import {canManageHr} from './evidence';
-import type {BinderAccessRole} from '../access-control';
-import {insuranceNameChoices,normalizeInsuranceName,type InsuranceNameLink} from './name-links';
-import {loadInsuranceNameLinks,rememberInsuranceNameLinks} from './store';
+import { useEffect,useMemo,useState } from 'react';
+import type { BinderAccessRole } from '../access-control';
+import { useScopedState } from '../ui/useScopedState';
+import { canManageHr } from './evidence';
+import { insuranceNameChoices,normalizeInsuranceName,type InsuranceNameLink } from './name-links';
+import { loadInsuranceNameLinks,rememberInsuranceNameLinks } from './store';
 const defaultRepository={load:loadInsuranceNameLinks,save:rememberInsuranceNameLinks};
 export default function InsuranceNameLinksPanel({role,employees,onSaved,repository=defaultRepository}:{role:BinderAccessRole;employees:{id:string;name:string}[];onSaved:()=>void;repository?:typeof defaultRepository}){
- const [links,setLinks]=useState<InsuranceNameLink[]>([]),[documentName,setDocumentName]=useState(''),[employeeId,setEmployeeId]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
- useEffect(()=>{let active=true;setLinks([]);setError('');if(!canManageHr(role))return;void repository.load().then(value=>{if(active)setLinks(value);}).catch(()=>{if(active)setError('이름 연결을 불러오지 못했습니다. 다시 열어주세요.');});return()=>{active=false;};},[role,repository]);
+ const scope=useMemo(()=>({role,repository}),[role,repository]);
+ const [links,setLinks]=useScopedState<InsuranceNameLink[]>(scope,()=>[]),[documentName,setDocumentName]=useState(''),[employeeId,setEmployeeId]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useScopedState(scope,()=>'' ),[message,setMessage]=useState('');
+ useEffect(()=>{let active=true;if(!canManageHr(role))return;void repository.load().then(value=>{if(active)setLinks(value);}).catch(()=>{if(active)setError('이름 연결을 불러오지 못했습니다. 다시 열어주세요.');});return()=>{active=false;};},[role,repository,setLinks,setError]);
  if(!canManageHr(role))return null;
  async function save(){
   setBusy(true);setError('');setMessage('');

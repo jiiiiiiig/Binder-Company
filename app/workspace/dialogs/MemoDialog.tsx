@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect,useRef,useState } from "react";
 import { PopupShell } from "../ui/Overlays";
 
 export function MemoPopup({
@@ -13,12 +13,14 @@ export function MemoPopup({
   change: (v: string) => void;
   close: () => void;
 }) {
+  const input=useRef<HTMLTextAreaElement>(null);
+  useEffect(()=>{input.current?.focus();},[]);
   const [draft, setDraft] = useState(value);
   return (
     <PopupShell title={title} close={close}>
       <textarea
         className="memo-area"
-        autoFocus
+        ref={input}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         placeholder="담당자, 연락처, 이메일, 참고사항 등을 입력하세요."

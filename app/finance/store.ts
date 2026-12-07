@@ -1,5 +1,6 @@
-import {supabase} from '../supabase';
-import {assertValidFinanceData,type FinanceData,type FinanceAttachment,type FinanceEntityType} from './model';
+import { supabase } from '../supabase';
+import { hasControlCharacters } from '../text-safety.ts';
+import { assertValidFinanceData,type FinanceAttachment,type FinanceData,type FinanceEntityType } from './model';
 
 export type FinanceAccess='owner'|'editor'|'viewer';
 export type FinanceSnapshot={data:FinanceData;revision:number;role:FinanceAccess;updatedAt?:string|null};
@@ -62,7 +63,7 @@ export async function removeMember(member:FinanceMember|string,expectedVersion?:
 export type FinanceUploadInput={entityType:FinanceEntityType;entityId:string;documentType:string;previousAttachmentId?:string};
 function fileMime(file:File,bytes:Uint8Array):string{
  const ext=file.name.split('.').at(-1)?.toLowerCase()??'',mime=MIME[ext];
- if(!mime||file.size<1||file.size>FINANCE_FILE_LIMIT||/[/\\\u0000-\u001f]/.test(file.name))throw new Error('PDF·Excel·Word·PNG·JPG 파일만 20MiB 이하로 등록할 수 있습니다.');
+ if(!mime||file.size<1||file.size>FINANCE_FILE_LIMIT||(/[/\\]/.test(file.name)||hasControlCharacters(file.name)))throw new Error('PDF·Excel·Word·PNG·JPG 파일만 20MiB 이하로 등록할 수 있습니다.');
  const prefix=(...v:number[])=>v.every((n,i)=>bytes[i]===n);
  const valid=ext==='pdf'?prefix(37,80,68,70,45):ext==='png'?prefix(137,80,78,71,13,10,26,10):['jpg','jpeg'].includes(ext)?prefix(255,216,255):ext==='xls'?prefix(208,207,17,224,161,177,26,225):prefix(80,75,3,4);
  if(!valid)throw new Error('파일 확장자와 실제 형식이 다릅니다.');return mime;

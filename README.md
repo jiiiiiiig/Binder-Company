@@ -11,6 +11,7 @@ Node.js 22.13 이상과 `package.json`에 지정한 pnpm 버전을 사용합니�
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm test
+pnpm lint
 pnpm exec tsc --noEmit
 ```
 
@@ -54,4 +55,3 @@ CSS는 기존 DOM 클래스 계약을 공유하므로 전역 토큰과 기능별
 DB 생성·마이그레이션·관리자 지정·백업 설치·외부 배포는 별도 운영 작업입니다.
 코드 다운로드·설치·테스트만으로 이 작업들은 실행되지 않습니다.
 기존 DB에 초기화 SQL을 재실행하지 마세요. 새 회사 구축 절차는 `docs/company-setup.md`를 따릅니다.
-

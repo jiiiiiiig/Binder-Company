@@ -1,6 +1,7 @@
 "use client";
+import {createMutationClock} from "../mutation-clock";
 import type * as React from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect,useLayoutEffect,useSyncExternalStore,useMemo,useRef,useState } from "react";
 import { diffData } from "../collaboration";
 import { startConnectionPoll } from "../connection-poll";
 import { isDemoLoginEnvironment } from "../DemoLogin";
@@ -14,25 +15,25 @@ import { supabase } from "../supabase";
 import { timelineMonths } from "../timeline";
 import { useAccessOwner } from "../useAccessOwner";
 import {
-  pageVersions,
-  previewPageVersion,
-  revisionHighlights,
+pageVersions,
+previewPageVersion,
+revisionHighlights,
 } from "../workspace-restore";
 import type { RevisionScope } from "../workspace-revisions";
 import { createWorkspaceAuthActions } from "./auth-actions";
 import { createWorkspaceCalculations } from "./calculations";
-import { DATA_START_YEAR, ym } from "./calendar";
+import { DATA_START_YEAR,ym } from "./calendar";
 import {
-  inRange,
-  sortEmployees,
-  syncNotifications,
-  withoutHistory,
+inRange,
+sortEmployees,
+syncNotifications,
+withoutHistory,
 } from "./data";
 import { initial } from "./demo-data";
-import { createWorkspaceEdits } from "./edits";
+import { useWorkspaceEdits } from "./edits";
 import { loadStoredData } from "./load";
-import type { Data, Phase, Popup, Project, RateDetailPopup } from "./model";
-import { createWorkspaceSaveActions } from "./saving";
+import type { Data,Phase,Popup,Project,RateDetailPopup } from "./model";
+import { useWorkspaceSaveActions } from "./saving";
 import { useWorkspaceConnection } from "./useWorkspaceConnection";
 import { useWorkspaceState } from "./useWorkspaceState";
 export function useWorkspaceController() {
@@ -55,7 +56,6 @@ export function useWorkspaceController() {
     saveBusy,
     setSaveBusy,
     accessDirty,
-    setAccessDirty,
     hrDirty,
     setHrDirty,
     saveNudge,
@@ -133,11 +133,11 @@ export function useWorkspaceController() {
   const hr = useInsurance(viewer, draftData.employees);
   const remoteLabor = useLaborRead(viewer?.role === "viewer", baseUpdatedAt);
   const workspaceData = useRef(draftData);
-  workspaceData.current = draftData;
+  useLayoutEffect(()=>{workspaceData.current = draftData;},[draftData]);
   const employeeNumberReservation = useRef(1);
   const saveInFlight = useRef(false);
-  const workspaceChanges = useRef(0);
-  const renderedWorkspaceChanges = workspaceChanges.current;
+  const [workspaceChanges]=useState(()=>createMutationClock());
+  const renderedWorkspaceChanges=useSyncExternalStore(workspaceChanges.subscribe,workspaceChanges.getSnapshot,workspaceChanges.getSnapshot);
   const setPopup = (next: Popup) => {
     if (next) {
       setRateDetail(null);
@@ -180,7 +180,7 @@ export function useWorkspaceController() {
   };
   const setData: React.Dispatch<React.SetStateAction<Data>> = (action) => {
     if (viewer?.role === "viewer" || inHistory) return;
-    workspaceChanges.current++;
+    workspaceChanges.increment();
     rawSetData((before) => {
       const changed = typeof action === "function" ? action(before) : action;
       const next = { ...changed, employees: sortEmployees(changed.employees) };
@@ -292,11 +292,11 @@ export function useWorkspaceController() {
       active = false;
       stop();
     };
-  }, [viewer, dbLoaded, baseUpdatedAt, dirty, renderedWorkspaceChanges]);
+  }, [viewer, dbLoaded, baseUpdatedAt, dirty, renderedWorkspaceChanges,workspaceChanges,rawSetData,setBaseData,setBaseUpdatedAt,setRemoteNotice,setSaved]);
   useEffect(() => {
     setPidState(localStorage.getItem("binder:last-project") || "");
     setProjectPreferenceReady(true);
-  }, []);
+  }, [setPidState,setProjectPreferenceReady]);
   const hasProject = data.projects.length > 0;
   const visible = sortProjects(
       data.projects.filter((p) => p.status !== "탈락"),
@@ -320,8 +320,8 @@ export function useWorkspaceController() {
       localStorage.setItem("binder:last-project", project.id);
   }, [projectPreferenceReady, hasProject, project?.id]);
   useEffect(() => {
-    setPhaseIndex(closestPeriodIndex(project.phases, currentMonth));
-  }, [project.id, phaseRangeSignature, currentMonth]);
+    setPhaseIndex(closestPeriodIndex(phaseRangeSignature.split("|").map(range=>{const [start,end]=range.split(":");return {start,end};}), currentMonth));
+  }, [project.id, phaseRangeSignature, currentMonth,setPhaseIndex]);
   const versionPhaseChanged = (phase: Phase, index: number) => {
     const id = phase.id || `${project.id}-phase-${index + 1}`;
     return (
@@ -361,11 +361,8 @@ export function useWorkspaceController() {
   const ph = project.phases[displayPhaseIndex] || project.phases[0];
   const selectedPhaseId = ph.id || project.phases[0]?.id || "phase-1";
   const {
-    applicable,
     rateSum,
     rateBreakdown,
-    laborForProject,
-    laborResult,
     laborByEmployee,
     laborPhase,
     laborTotals,
@@ -394,7 +391,7 @@ export function useWorkspaceController() {
     setAllocationMode,
     setMonthKind,
     addEmployee,
-  } = createWorkspaceEdits({
+  } = useWorkspaceEdits({
     dbLoaded,
     employeeNumberReservation,
     hr,
@@ -413,14 +410,12 @@ export function useWorkspaceController() {
     year,
   });
   const {
-    runWorkspaceSave,
-    commitPatches,
     saveProjectDraft,
     saveCurrent,
     restorePageVersion,
     resolveConflicts,
     discardChanges,
-  } = createWorkspaceSaveActions({
+  } = useWorkspaceSaveActions({
     baseData,
     baseUpdatedAt,
     closeRevisionHistory,

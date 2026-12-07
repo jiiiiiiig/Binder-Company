@@ -1,7 +1,7 @@
-import type {PdfLayoutPage} from './pdf-layout.ts';
-import type {InsuranceType} from './insurance.ts';
+import type { InsuranceType } from './insurance.ts';
+import type { PdfLayoutPage } from './pdf-layout.ts';
 function dates(value:string){const out=new Set<string>();
- for(const m of value.normalize('NFKC').matchAll(/(?<!\d)(20\d{2})(?:\s*년\s*|[-_.\/]\s*|(?=\d{2}(?!\d)))(0?[1-9]|1[0-2])(?:\s*월)?(?!\d)/g))out.add(m[1]+'-'+m[2].padStart(2,'0'));
+ for(const m of value.normalize('NFKC').matchAll(/(?<!\d)(20\d{2})(?:\s*년\s*|[-_./]\s*|(?=\d{2}(?!\d)))(0?[1-9]|1[0-2])(?:\s*월)?(?!\d)/g))out.add(m[1]+'-'+m[2].padStart(2,'0'));
  return out;
 }
 /** Only document headings / filenames; no premiums, care labels or identity numbers. */
@@ -23,7 +23,7 @@ export function detectEvidenceMetadata(pages:PdfLayoutPage[],fileName:string):{m
    if(year&&month)months.add(year.text.replace(/\s/g,'').slice(0,4)+'-'+month.text.replace(/[\s월]/g,'').padStart(2,'0'));
   }
   for(const token of top){
-  const label=/고지|부과|귀속|납부|보험|연금/.test(token.text),standalone=/^\s*20\d{2}(?:\s*년\s*|[-_.\/]\s*)?\d{1,2}\s*(?:월)?\s*$/.test(token.text);
+  const label=/고지|부과|귀속|납부|보험|연금/.test(token.text),standalone=/^\s*20\d{2}(?:\s*년\s*|[-_./]\s*)?\d{1,2}\s*(?:월)?\s*$/.test(token.text);
   if(label||standalone)for(const month of dates(token.text))months.add(month);
   }
  }

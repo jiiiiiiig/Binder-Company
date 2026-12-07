@@ -1,7 +1,7 @@
-import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
 
 test('confirmed PDF names persist privately; aliases and notices commit together without touching existing data',async()=>{
  const db=new PGlite();
@@ -28,7 +28,7 @@ test('confirmed PDF names persist privately; aliases and notices commit together
   const choice={documentName:'귈라트알데흐',employeeId:'QA-A',expectedEmployeeId:null};
   const save=(month:string,choices:unknown[],rows=entries,expected=0)=>db.query('select binder_save_insurance_with_names($1,$2,$3,$4,$5,$6)',[month,'health','b'.repeat(64),JSON.stringify(rows),expected,JSON.stringify(choices)]);
   await save('2026-09',[choice]);
-  const names:any=(await db.query('select document_name,employee_id from hr_insurance_name_links')).rows;
+  const names:unknown=(await db.query('select document_name,employee_id from hr_insurance_name_links')).rows;
   assert.deepEqual(names,[{document_name:'귈라트알데흐',employee_id:'QA-A'}]);
   const beforeExcludedMigration=JSON.stringify((await db.query(`select (select jsonb_agg(s) from app_state s) app,
    (select jsonb_agg(d) from hr_insurance_documents d) documents,(select jsonb_agg(p) from hr_employee_profiles p) profiles,

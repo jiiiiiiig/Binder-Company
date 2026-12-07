@@ -1,6 +1,6 @@
-import type { InsuranceType, NoticeAmounts } from './insurance.ts';
-import { detectInsuranceType,parseInsuranceLayout,insuranceContentPages, type ParsedInsurance, type PdfLayoutPage, type PdfText } from './pdf-layout.ts';
+import type { InsuranceType,NoticeAmounts } from './insurance.ts';
 import type { EvidenceTable } from './pdf-evidence-table.ts';
+import { detectInsuranceType,insuranceContentPages,parseInsuranceLayout,type ParsedInsurance,type PdfLayoutPage,type PdfText } from './pdf-layout.ts';
 
 type Field = 'name' | 'total' | 'healthBilledTotal' | 'careBilledTotal' | 'employee' | 'employer'
   | 'employeeUnemployment' | 'employerUnemployment' | 'employerSupport' | 'billedEmployerTotal' | 'wageClaimIncluded';
@@ -18,7 +18,7 @@ export type FlexibleCorrections = Record<string, Partial<Record<Field, string>>>
 export type ScannedLayout = { ink: (box: Box) => boolean; preview?: (box: Box) => string };
 
 const nameLabels = ['성명', '이름', '가입자성명', '가입자명', '가입자이름', '근로자성명', '근로자명', '근로자이름', '직원명', '피보험자성명', '피보험자명'];
-const namePattern = /^[\p{L}\p{M}·.'()\-]{2,100}$/u;
+const namePattern = /^[\p{L}\p{M}·.'()-]{2,100}$/u;
 const headings: Record<InsuranceType, Partial<Record<Field, string[]>>> = {
   health: {
     healthBilledTotal: ['건강보험개인부담금', '건강보험본인부담금', '건강보험근로자부담금', '건강보험가입자부담금', '건강보험고지보험료'],
@@ -55,7 +55,7 @@ export const flexibleFieldLabels: Record<Field, string> = {
 };
 
 const compact = (text: string) => text.normalize('NFKC').replace(/\s/g, '');
-const label = (text: string) => compact(text).replace(/\(원\)$|\[원\]$/u, '').replace(/[·.()/:\-]/gu, '');
+const label = (text: string) => compact(text).replace(/\(원\)$|\[원\]$/u, '').replace(/[·.()/:-]/gu, '');
 const xMid = (token: PdfText) => token.x + token.width / 2;
 const yMid = (token: PdfText) => token.y + token.height / 2;
 const close = (left: number, right: number) => Math.abs(left - right) <= 1.6;
@@ -91,7 +91,7 @@ function metadata(tokens: PdfText[]) {
     const title = /고지|결정|산출|근로자내역|부과내역|납부내역/u.test(text);
     if (title) for (const [type, pattern] of identifiers) if (pattern.test(text)) types.add(type);
     if (!title && !/^(부과|고지|보험료)(연월|년월|년도|월|귀속)|^귀속(연월|년월)/u.test(text)) continue;
-    for (const match of text.matchAll(/(20\d{2})(?:년(?:도)?(?:부과월|고지월)?[:：]?|[.\/-])([01]?\d)(?=월|[^\d]|$)/gu)) {
+    for (const match of text.matchAll(/(20\d{2})(?:년(?:도)?(?:부과월|고지월)?[:：]?|[./-])([01]?\d)(?=월|[^\d]|$)/gu)) {
       const month = Number(match[2]);
       if (month >= 1 && month <= 12) months.add(match[1] + '-' + String(month).padStart(2, '0'));
     }

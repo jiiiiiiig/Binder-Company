@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
-import {useAccessOwner} from "./useAccessOwner";
+import { useEffect } from "react";
 import { getFinanceAccess } from "./finance/store";
 import BrandMark from './ui/BrandMark';
-import {APP_VERSION} from './updates/releases';
+import { useScopedState } from './ui/useScopedState';
+import { APP_VERSION } from './updates/releases';
+import { useAccessOwner } from "./useAccessOwner";
 export default function ModuleNav({ active, email, hrAllowed = true, financeAllowed, settingsAllowed, onNavigate }: {
     active: "hr" | "finance" | "settings";
     email: string;
@@ -14,23 +15,21 @@ export default function ModuleNav({ active, email, hrAllowed = true, financeAllo
     onNavigate?: (href: string) => void;
 }) {
     const owner=useAccessOwner(email);
-    const [allowed, setAllowed] = useState(financeAllowed ?? owner);
+    const [fetchedAllowed, setAllowed] = useScopedState(JSON.stringify([email,financeAllowed,owner]),()=>false);
+    const allowed=financeAllowed??(owner||fetchedAllowed);
     useEffect(() => {
         let live = true;
         if (financeAllowed !== undefined) {
-            setAllowed(financeAllowed);
             return;
         }
         if (owner) {
-            setAllowed(true);
             return;
         }
-        setAllowed(false);
         void getFinanceAccess().then(role => { if (live)
             setAllowed(!!role); }).catch(() => { if (live)
             setAllowed(false); });
         return () => { live = false; };
-    }, [email, financeAllowed, owner]);
+    }, [email, financeAllowed, owner,setAllowed]);
     const link = (href: string, label: string, selected: boolean,extraClass='') => <a href={href} aria-current={selected ? "page" : undefined} className={`${selected ? "active" : ""} ${extraClass}`.trim()} onClick={event => { if (onNavigate) {
         event.preventDefault();
         onNavigate(href);

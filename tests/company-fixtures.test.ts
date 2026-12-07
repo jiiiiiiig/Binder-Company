@@ -1,11 +1,11 @@
-import {companyFixtureRoot} from './fixtures/company-root.ts';
-import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {PGlite} from '@electric-sql/pglite';
-import {makeFreshSchema} from '../build/fresh-schema.mjs';
-import {companyFixturePlan,COMPANY_PROBE_ROLES} from '../build/company-fixtures.mjs';
-import {verifyFreshCompanyBoundary} from '../scripts/demo-boundary-probe.mjs';
-import {createHash} from 'node:crypto';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { COMPANY_PROBE_ROLES,companyFixturePlan } from '../build/company-fixtures.mjs';
+import { makeFreshSchema } from '../build/fresh-schema.mjs';
+import { verifyFreshCompanyBoundary } from '../scripts/demo-boundary-probe.mjs';
+import { companyFixtureRoot } from './fixtures/company-root.ts';
 const fixture={origin:'binder-company-fixture-v1',freshOnly:true,runId:'20261123-0000-4000-8000-000000000001',attachmentId:'20261123-0000-4000-8000-000000000002',projectRef:'ssssssssssssssssssss',contractId:'BINDER_PROBE_20261123-0000-4000-8000-000000000001',path:'finance/20261123-0000-4000-8000-000000000001/20261123-0000-4000-8000-000000000002.png',checksum:'a'.repeat(64),size:68};
 const owner='owner@example.invalid',ownerId='20261123-0000-4000-8000-000000000099';
 async function database(){
@@ -71,10 +71,10 @@ test('company backend verification uses signed fixture accounts and never invent
  const bytes=Buffer.from('fixture-image-only'),file={...fixture,checksum:createHash('sha256').update(bytes).digest('hex')};
  const users=Object.fromEntries(COMPANY_PROBE_ROLES.map(role=>[role,{email:`binder-${role}.${file.runId}@company-probe.invalid`,password:'fixture-only-'.repeat(4)}]));
  const config={target:'production',siteId:'secondary',origin:'https://binder-secondary.example.invalid',supabaseUrl:'https://ssssssssssssssssssss.supabase.co',publishableKey:'sb_publishable_FIXTURE_ONLY'};
- const transport=async(input:any,options:any={})=>{
-  const url=new URL(input);assert.equal(url.origin,config.supabaseUrl);assert.equal(options.redirect,'error');
-  const actor=options.headers.Authorization?.replace('Bearer fixture-','')||'anonymous',json=(data:any,status=200)=>Response.json(data,{status});
-  if(url.pathname==='/auth/v1/token'){const role=JSON.parse(options.body).email.match(/^binder-(\w+)\./)[1];return role==='unverified'?json({},400):json({access_token:'fixture-'+role});}
+ const transport=async(input:RequestInfo|URL,options:RequestInit={})=>{
+  const url=new URL(String(input));assert.equal(url.origin,config.supabaseUrl);assert.equal(options.redirect,'error');
+  const actor=new Headers(options.headers).get('Authorization')?.replace('Bearer fixture-','')||'anonymous',json=(data:unknown,status=200)=>Response.json(data,{status});
+  if(url.pathname==='/auth/v1/token'){const role=JSON.parse(String(options.body)).email.match(/^binder-(\w+)\./)[1];return role==='unverified'?json({},400):json({access_token:'fixture-'+role});}
   if(url.pathname.endsWith('/binder_finance_role'))return json(actor);
   if(url.pathname.endsWith('/binder_finance_snapshot'))return ['owner','editor','viewer'].includes(actor)?json({role:actor,data:{contracts:[{id:file.contractId}]}}):json({},403);
   if(url.pathname.endsWith('/binder_finance_download'))return json({path:file.path,checksum:file.checksum,mimeType:'image/png'});

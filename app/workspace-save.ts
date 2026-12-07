@@ -1,5 +1,5 @@
-import {diffData,findConflicts,valueAt,type DataPatch} from './collaboration.ts';
-import type {SaveAttempt} from './save-attempt.ts';
+import { diffData,findConflicts,valueAt,type DataPatch } from './collaboration.ts';
+import type { SaveAttempt } from './save-attempt.ts';
 
 export type WorkspaceSnapshot<T>={data:T;updatedAt:string};
 type Prepared<T>={data:T;updatedAt:string};
@@ -7,7 +7,7 @@ type Result<T>=
  | {kind:'saved';snapshot:WorkspaceSnapshot<T>}
  | {kind:'conflict';snapshot:WorkspaceSnapshot<T>;conflicts:DataPatch[]}
  | {kind:'busy'|'unconfirmed'|'strict-race'};
-const editable=<T extends object>(data:T)=>{const {history:_,...rest}=data as T&{history?:unknown};return rest;};
+const editable=<T extends object>(data:T)=>{const {history:_,...rest}=data as T&{history?:unknown};void _;return rest;};
 const equal=(left:unknown,right:unknown)=>JSON.stringify(left)===JSON.stringify(right);
 
 /** Compare only intentional fields; deleting a parent also conflicts with its edited child. */

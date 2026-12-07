@@ -1,8 +1,8 @@
-import test from 'node:test';
+import { strToU8,zipSync } from 'fflate';
 import assert from 'node:assert/strict';
-import {zipSync,strToU8} from 'fflate';
-import {parseInvoiceSheet,parseBankSheet,parseFinanceDate,parseFinanceWon,financeImportFingerprint,type ImportSheet} from '../app/finance/import.ts';
-import {readFinanceWorkbook,validateFinanceZip,FINANCE_IMPORT_LIMITS} from '../app/finance/workbook-reader.ts';
+import test from 'node:test';
+import { financeImportFingerprint,parseBankSheet,parseFinanceDate,parseFinanceWon,parseInvoiceSheet,type ImportSheet } from '../app/finance/import.ts';
+import { FINANCE_IMPORT_LIMITS,readFinanceWorkbook,validateFinanceZip } from '../app/finance/workbook-reader.ts';
 
 // Synthetic fixtures exercise documented aliases; they are not downloaded HomeTax/Shinhan specimens.
 const invoiceHeaders=['작성일자','발급일자','승인번호','상호','사업자등록번호','공급가액','세액','합계금액','품목명','취소여부','수정여부'];
@@ -66,7 +66,7 @@ test('세액 0은 허용하되 합계 불일치와 정밀도 잃은 승인번호
  const zero=[...invoiceRow];zero[6]=0;zero[7]=100000;
  assert.equal(parseInvoiceSheet(invoice([invoiceHeaders,zero]),{direction:'sale'}).rows[0].record?.vatAmount,0);
  const bad=[...invoiceRow];bad[7]=110001;assert.match(parseInvoiceSheet(invoice([invoiceHeaders,bad]),{direction:'sale'}).rows[0].errors.join(' '),/합계금액/);
- const unsafe=[...invoiceRow];unsafe[2]=123456789012345678901234 as unknown as string;
+ const unsafe=[...invoiceRow];unsafe[2]=Number("123456789012345678901234") as unknown as string;
  assert.match(parseInvoiceSheet(invoice([invoiceHeaders,unsafe]),{direction:'sale'}).rows[0].errors.join(' '),/자릿수/);
 });
 

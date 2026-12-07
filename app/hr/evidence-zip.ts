@@ -1,5 +1,6 @@
-import {zipSync} from 'fflate';
-import {INSURANCE_TYPES,insuranceLabels,type InsuranceType} from './insurance.ts';
+import { zipSync } from 'fflate';
+import { replaceControlCharacters } from '../text-safety.ts';
+import { INSURANCE_TYPES,insuranceLabels,type InsuranceType } from './insurance.ts';
 
 export type EvidencePdf={type:InsuranceType;bytes:Uint8Array};
 export type MonthlyEvidence={month:string;results:EvidencePdf[]};
@@ -35,6 +36,6 @@ export function evidenceZip(month:string,results:{label:string;bytes:Uint8Array}
 }
 
 export function evidenceArchiveName(alias:string):string{
- const safe=alias.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().replace(/[. ]+$/g,'')||'과제';
+ const safe=replaceControlCharacters(alias.replace(/[\\/:*?"<>|]/g, '_'), '_').replace(/\s+/g,' ').trim().replace(/[. ]+$/g,'')||'과제';
  return `${safe} 4대보험고지내역 마스킹.zip`;
 }

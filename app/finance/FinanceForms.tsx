@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes, type FormEvent } from "react";
+import { useEffect,useLayoutEffect,useRef,useState,type FormEvent,type InputHTMLAttributes,type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { contractScheduleKey, financeToday, type FinanceContract, type FinanceInvoice, type FinanceBankAccount, type FinanceBankTransaction } from "./model";
+import { useScopedState } from '../ui/useScopedState';
+import { contractScheduleKey,financeToday,type FinanceBankAccount,type FinanceBankTransaction,type FinanceContract,type FinanceInvoice } from "./model";
 export const DOCUMENTS: Record<string, string> = { contract: "계약서", scope: "과업지시서", report: "결과보고서", quote: "견적서", statement: "거래명세서", invoice: "세금계산서", other: "기타 증빙" };
 export const newFinanceId = () => crypto.randomUUID();
 export const formatWon = (value: number) => `${value.toLocaleString("ko-KR")}원`;
@@ -16,8 +17,7 @@ export function MoneyField({ label, value, onChange, required = false }: {
     onChange: (value: number) => void;
     required?: boolean;
 }) {
-    const [text, setText] = useState(String(value));
-    useEffect(() => setText(String(value)), [value]);
+    const [text, setText] = useScopedState(value,()=>String(value));
     return <label>{label}<span className="finance-money-input"><input aria-label={label} inputMode="decimal" required={required} value={text} onFocus={() => { if (value === 0)
         setText(""); }} onChange={event => { const next = event.target.value.replaceAll(",", ""); if (!/^-?\d*$/.test(next))
         return; setText(next); if (next !== "" && next !== "-")
@@ -31,7 +31,7 @@ export function FinanceDialog({ title, onClose, children }: {
     children: ReactNode;
 }) {
     const ref = useRef<HTMLElement | null>(null), close = useRef(onClose);
-    close.current = onClose;
+    useLayoutEffect(()=>{close.current = onClose;},[onClose]);
     useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
         document.body.dataset.overlayCount = String(Number(document.body.dataset.overlayCount || 0) + 1);

@@ -1,6 +1,6 @@
-import {readFile, readdir, mkdir, copyFile, writeFile} from 'node:fs/promises';
+import {readFile, readdir, mkdir, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {resolve, relative,extname} from 'node:path';
+import {resolve, extname} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {validateEnvironment} from '../app/environment.mjs';
 import {preparePublicAssets} from './public-assets.mjs';
@@ -51,4 +51,3 @@ export async function isolationConfig(env) {
  const manifest={schemaVersion:3,clientAssetRetentionVersion:1,appVersion:APP_VERSION,environment:config.target,siteId:site.siteId,timelineStartYear,sourceCommit:config.sourceCommit,sourceTree:config.sourceTree,templateSha256,migrationSetSha256,workingTreeDirty,appOrigin:config.origin,projectRef:config.projectRef,releaseReady:config.target!=='local'&&prepared.withheld.length===0&&pending.length===0,withheldAssets:prepared.withheld,excludedLegacyAssets:prepared.excluded,approvedAssets:prepared.copied,pendingReviews:pending};
  return {config,siteId:site.siteId,define,publicDir,workerName:config.target==='local'?'binder-local':registry[config.target].workerName,plugin:{name:'binder-release-metadata',apply:'build',async closeBundle(){await mkdir(resolve(root,'dist/server'),{recursive:true});await writeFile(resolve(root,'dist/server/binder-release.json'),JSON.stringify(manifest,null,2)+'\n');}}};
 }
-

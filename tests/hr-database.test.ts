@@ -1,10 +1,12 @@
-import test from 'node:test';
+type DocumentRow={id:string;version:number;entries:import('../app/hr/insurance.ts').InsuranceNotice['entries'];source_hash:string;created_at:string};
+type LaborMatrix=Record<string,Record<string,Record<string,import('../app/hr/labor-engine.ts').LaborMonthResult>>>;
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
-import {calculateLaborMonth,type LaborProject} from '../app/hr/labor-engine.ts';
-import {contributionTotals,splitNoticeAmounts,resolveInsurance,type InsuranceNotice,type NoticeAmounts} from '../app/hr/insurance.ts';
-import {forecastNoticeAmounts} from '../app/hr/insurance-forecast.ts';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { forecastNoticeAmounts } from '../app/hr/insurance-forecast.ts';
+import { contributionTotals,resolveInsurance,splitNoticeAmounts,type InsuranceNotice,type NoticeAmounts } from '../app/hr/insurance.ts';
+import { calculateLaborMonth,type LaborProject } from '../app/hr/labor-engine.ts';
 
 test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreSQL에서 검증',async()=>{
  const db=new PGlite();
@@ -30,7 +32,7 @@ test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreS
  for(const source of sources){
   const entries=[{employeeId:'QA-1',employeeName:'IGNORED',sourceRow:'row-1',source}];
   const args=['2026-09',source.type,'a'.repeat(64),JSON.stringify(entries),0];
-  const row:any=(await db.query('select binder_save_insurance($1,$2,$3,$4,$5) as n',args)).rows[0];
+  const row=(await db.query<{n:DocumentRow}>('select binder_save_insurance($1,$2,$3,$4,$5) as n',args)).rows[0];
   assert.equal(row.n.entries[0].employeeName,'가상직원');
   await db.query('select binder_save_insurance($1,$2,$3,$4,$5)',args);
   await assert.rejects(db.query('select binder_save_insurance($1,$2,$3,$4,$5)',[...args.slice(0,2),'b'.repeat(64),args[3],0]),/다른 사용자/);
@@ -54,7 +56,7 @@ test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreS
  assert.equal((await db.query('select * from hr_employee_profiles')).rows.length,0);
  assert.equal((await db.query('select * from hr_audit')).rows.length,0);
  await assert.rejects(db.query('select binder_save_hr_profile($1,$2,$3)',['QA-1',JSON.stringify(profile),1]),/권한/);
- const result:any=(await db.query('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
+ const result:{costs:LaborMatrix}=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
  const now=(await db.query<{d:string}>(`select to_char(now() at time zone 'Asia/Seoul','YYYY-MM-DD') as d`)).rows[0].d;
  for(const month of ['2026-09','2026-10']){
   const local=calculateLaborMonth({project,employee,month,asOfDate:now,notices,employment:profile}),remote=result.costs['QA-P']['QA-1'][month];
@@ -68,7 +70,7 @@ test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreS
  await db.query('update app_state set payload=$1 where id=1',[JSON.stringify({employees:[ceo],projects:[ceoProject]})]);
  const ceoNotices=notices.filter(n=>n.type==='health'||n.type==='pension').map(n=>({...n,entries:n.entries.map(e=>({...e,employeeId:'2',employeeName:'SYNTHETIC_PERSON_1'}))}));
  for(const n of ceoNotices)await db.query('update hr_insurance_documents set entries=$1 where insurance_type=$2',[JSON.stringify(n.entries),n.type]);
- const ceoRemote:any=(await db.query('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
+ const ceoRemote:{costs:LaborMatrix}=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
  for(const month of ['2026-09','2026-10']){
   const local=calculateLaborMonth({project:ceoProject,employee:ceo,month,asOfDate:now,notices:ceoNotices}),remote=ceoRemote.costs['QA-P']['2'][month];
   for(const field of ['amount','executableAmount','forecast','kind','rate'] as const)assert.equal(remote[field],local[field],`대표자·입사월:${month}:${field}`);
@@ -83,7 +85,7 @@ test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreS
  const newcomerProject={...project,allocations:[{employeeId:newcomer.id,kind:'현금' as const,youthNew:true,rates:{}}]};
  await db.query('update app_state set payload=$1 where id=1',[JSON.stringify({employees:[newcomer],projects:[newcomerProject]})]);
  const absentNotices=notices.map(n=>({...n,entries:[]}));
- const beforeDouble:any=(await db.query('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
+ const beforeDouble:{costs:LaborMatrix}=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
  const firstLocal=calculateLaborMonth({project:newcomerProject,employee:newcomer,month:'2026-09',asOfDate:now,notices:absentNotices});
  assert.equal(firstLocal.amount,3000000,'입사월 고지서는 존재하되 직원 행이 없으면 회사보험료 0원');
  for(const field of ['amount','executableAmount','forecast','kind','rate'] as const)assert.equal(beforeDouble.costs['QA-P'][newcomer.id]['2026-09'][field],firstLocal[field],`취득신고지연:${field}`);
@@ -95,16 +97,16 @@ test('HR DB: 권한·이력·중복·경합·조회자 계산을 격리 PostgreS
  const doubledNotices:InsuranceNotice[]=[];
  for(const source of doubled){
   const entries=[{employeeId:newcomer.id,employeeName:newcomer.name,sourceRow:'row-1',source}];
-  const row=(await db.query<{n:any}>('select binder_save_insurance($1,$2,$3,$4,$5) as n',['2026-10',source.type,'c'.repeat(64),JSON.stringify(entries),0])).rows[0].n;
+  const row=(await db.query<{n:DocumentRow}>('select binder_save_insurance($1,$2,$3,$4,$5) as n',['2026-10',source.type,'c'.repeat(64),JSON.stringify(entries),0])).rows[0].n;
   doubledNotices.push({id:row.id,type:source.type,month:'2026-10',version:row.version,sourceHash:row.source_hash,uploadedAt:row.created_at,entries:row.entries});
  }
- const afterDouble:any=(await db.query('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
+ const afterDouble:{costs:LaborMatrix}=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
  const secondLocal=calculateLaborMonth({project:newcomerProject,employee:newcomer,month:'2026-10',asOfDate:now,notices:[...absentNotices,...doubledNotices]});
  assert.equal(secondLocal.amount,3754000,'다음 달 2개월 고지분은 반분·분산하지 않고 실제 고지액 그대로 적용');
  for(const field of ['amount','executableAmount','forecast','kind','rate'] as const)assert.equal(afterDouble.costs['QA-P'][newcomer.id]['2026-10'][field],secondLocal[field],`두배고지:${field}`);
  assert.equal(afterDouble.costs['QA-P'][newcomer.id]['2026-09'].amount,3000000,'다음 달 고지가 입사월 0원을 소급 덮어쓰지 않음');
  await db.exec("delete from hr_insurance_documents where insurance_type='accident' and month='2026-09'");
- const missingFirst:any=(await db.query('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
+ const missingFirst:{costs:LaborMatrix}=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',['2026-10-27T00:00:00Z'])).rows[0];
  assert.equal(missingFirst.costs['QA-P'][newcomer.id]['2026-09'].amount,null,'입사월이라도 고지서 자체가 없으면 0원으로 숨기지 않음');
  }finally{await db.close();}
 });
@@ -179,7 +181,7 @@ test('HR DB: 실제 2개월 고지와 정상 월 예측 분리·비과세 적용
    for(const month of ['2026-09','2026-10']){
     const entries=[...(month==='2026-10'?[{employeeId:employee.id,employeeName:employee.name,sourceRow:'row-1',source:raw[i]}]:[]),
      {employeeId:zeroEmployee.id,employeeName:zeroEmployee.name,sourceRow:'row-2',source:zeroSources[i]}];
-    const row=(await db.query<{n:any}>('select binder_save_insurance($1,$2,$3,$4,$5) as n',[month,raw[i].type,'d'.repeat(64),JSON.stringify(entries),0])).rows[0].n;
+    const row=(await db.query<{n:DocumentRow}>('select binder_save_insurance($1,$2,$3,$4,$5) as n',[month,raw[i].type,'d'.repeat(64),JSON.stringify(entries),0])).rows[0].n;
     notices.push({id:row.id,month,type:raw[i].type,version:row.version,sourceHash:row.source_hash,uploadedAt:row.created_at,entries:row.entries});
    }
   }
@@ -193,7 +195,7 @@ test('HR DB: 실제 2개월 고지와 정상 월 예측 분리·비과세 적용
   assert.equal(await snapshot(),before,'마이그레이션은 실제 고지·급여·프로필·감사 기록을 건드리지 않음');
   await db.exec(`select set_config('test.role','viewer',false);set role authenticated;`);
   await assert.rejects(db.query('select binder_hr_normal_insurance($1,$2,$3,$4)',['2026-11','health',2800000,JSON.stringify(raw[0])]),/permission denied/);
-  const costs=(await db.query<{costs:any}>('select binder_hr_labor_amounts($1) as costs',[stamp])).rows[0].costs[project.id];
+  const costs=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',[stamp])).rows[0].costs[project.id];
   const now=(await db.query<{d:string}>(`select to_char(now() at time zone 'Asia/Seoul','YYYY-MM-DD') as d`)).rows[0].d;
   for(const emp of [employee,zeroEmployee])for(const month of ['2026-09','2026-10','2026-11','2026-12']){
    const local=calculateLaborMonth({project,employee:emp,month,asOfDate:now,notices,employment:profiles[emp.id as keyof typeof profiles]});
@@ -214,7 +216,7 @@ test('HR DB: 실제 2개월 고지와 정상 월 예측 분리·비과세 적용
     {employeeId:zeroEmployee.id,employeeName:zeroEmployee.name,sourceRow:'row-2',source:zeroSources[i]}];
    await db.query('select binder_save_insurance($1,$2,$3,$4,$5)',['2026-11',raw[i].type,'e'.repeat(64),JSON.stringify(entries),0]);
   }
-  const replaced=(await db.query<{costs:any}>('select binder_hr_labor_amounts($1) as costs',[stamp])).rows[0].costs[project.id];
+  const replaced=(await db.query<{costs:LaborMatrix}>('select binder_hr_labor_amounts($1) as costs',[stamp])).rows[0].costs[project.id];
   assert.equal(replaced.NORMAL['2026-11'].amount,1800080,'새 실제 고지가 해당 월 예측을 대체함');
   assert.equal(replaced.NORMAL['2026-12'].amount,costs.NORMAL['2026-12'].amount,'다음 월에는 새 고지의2개월분을 다시 복사하지 않음');
   assert.equal(JSON.stringify((await db.query("select jsonb_agg(t order by id) as notices from hr_insurance_documents t where month in ('2026-09','2026-10')")).rows),beforeReplacement);

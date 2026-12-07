@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { pathKey, valueAt } from "../../collaboration";
+import { pathKey,valueAt } from "../../collaboration";
 import NotificationList from "../../notifications/NotificationList";
 import { patchDescription } from "../data";
 import { EmployeePopup } from "../dialogs/EmployeeDialog";
@@ -8,8 +8,8 @@ import { HiddenPopup } from "../dialogs/HiddenDialog";
 import { MemoPopup } from "../dialogs/MemoDialog";
 import { PeriodPopup } from "../dialogs/PeriodDialog";
 import { ProjectPopup } from "../dialogs/ProjectDialog";
-import { displayValue, formatActivityTime, percent } from "../format";
-import { ActivityShell, EmptyActivity, PopupShell } from "../ui/Overlays";
+import { displayValue,formatActivityTime,percent } from "../format";
+import { ActivityShell,EmptyActivity,PopupShell } from "../ui/Overlays";
 import type { WorkspaceController } from "../useWorkspaceController";
 type Props = {
   controller: Pick<
@@ -36,7 +36,7 @@ type Props = {
   >;
   title: ReactNode;
 };
-export default function WorkspaceOverlays({ controller, title }: Props) {
+export default function WorkspaceOverlays({ controller }: Props) {
   const {
     activityPanel,
     baseData,

@@ -1,14 +1,17 @@
-import {workspaceSource} from './fixtures/workspace-source.ts';
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';import ts from 'typescript';
-import {projectSavePatches,staleProjectEdits,retainUnsubmittedDrafts} from '../app/project-save.ts';
-import {applyPatches,diffData,findConflicts,pathKey,valueAt} from '../app/collaboration.ts';
-import {collectWorkspaceRevisions,type ItemRevision} from '../app/workspace-revisions.ts';
-import {collectProjectInfoRevisions} from '../app/project-info-history.ts';
-import {collectPageChanges,pageVersions,previewPageVersion} from '../app/workspace-restore.ts';
-import {assertWorkspaceShape,emptyWorkspace} from '../app/empty-workspace.ts';
-import {boundedSave,saveFailureMessage,saveProgressLabel,SaveRejectedError} from '../app/save-attempt.ts';
-import {saveWorkspace} from '../app/workspace-save.ts';
-const abortable=<T extends object>(value:T)=>({...value,abortSignal:(_signal:AbortSignal)=>value});
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { applyPatches,diffData,findConflicts,pathKey,valueAt } from '../app/collaboration.ts';
+import { assertWorkspaceShape,emptyWorkspace } from '../app/empty-workspace.ts';
+import { collectProjectInfoRevisions } from '../app/project-info-history.ts';
+import { projectSavePatches,retainUnsubmittedDrafts,staleProjectEdits } from '../app/project-save.ts';
+import { boundedSave,saveFailureMessage,saveProgressLabel,SaveRejectedError } from '../app/save-attempt.ts';
+import { collectPageChanges,pageVersions,previewPageVersion } from '../app/workspace-restore.ts';
+import { collectWorkspaceRevisions,type ItemRevision } from '../app/workspace-revisions.ts';
+import { saveWorkspace } from '../app/workspace-save.ts';
+import { workspaceSource } from './fixtures/workspace-source.ts';
+const abortable=<T extends object>(value:T)=>({...value,abortSignal:(_signal:AbortSignal)=>{void _signal;return value;}});
 const fixture=()=>({projects:[{id:'a',alias:'가람',name:'과제 원문',program:'기존 사업',governmentTotal:123,phases:[{id:'a-1',label:'1차년도',laborChecks:{},start:'2026-01',end:'2026-12',cashBudget:0,inkindBudget:0}],lines:[],allocations:[]},{id:'b',alias:'누리',name:'다른 과제',phases:[{id:'b-1',label:'1차년도',laborChecks:{},start:'2026-01',end:'2026-12',cashBudget:0,inkindBudget:0}],lines:[],allocations:[]}],employees:[{id:'e',name:'고운서',salaries:{'2026-01':100}}],history:[],settings:{}});
 test('dialog save persists only the selected project and leaves other salary drafts unsaved',()=>{
  const base=fixture(),current=structuredClone(base),opened=structuredClone(current.projects[0]);current.employees[0].salaries['2026-01']=200;
@@ -36,7 +39,7 @@ test('typing during a server save survives its successful response',()=>{
 const source=workspaceSource(),ast=ts.createSourceFile('page.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
 const normalize=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='normalize');assert.ok(normalize);
 const execute=ts.transpileModule(normalize.getText(ast)+';normalize(input);',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-const normalized=(input:unknown)=>new vm.Script(execute).runInNewContext({input,assertWorkspaceShape,sortEmployees:(v:any)=>v,applyDataMigrations:(v:any)=>v,categoryForStandard:(v:any)=>v});
+const normalized=(input:unknown)=>new vm.Script(execute).runInNewContext({input,assertWorkspaceShape,sortEmployees:(v:unknown)=>v,applyDataMigrations:(v:unknown)=>v,categoryForStandard:(v:unknown)=>v});
 
 test('an explicitly initialized empty company loads without reseeding example projects',()=>{
  const after=normalized(emptyWorkspace());
@@ -49,7 +52,7 @@ test('an empty first alias cannot reset project names, funding, history or monet
  assert.throws(()=>normalized({projects:[],employees:[]}));assert.throws(()=>normalized({projects:data.projects}));
 });
 test('mixed-format input converts only the legacy project, keeps explicit fields and performs no reseeding',()=>{
- const data=fixture();const legacy:any={...data.projects[0],categories:[],program:'보존할 사업',governmentTotal:0};delete legacy.alias;legacy.phases[0].cashBudget=2;
+ const data=fixture();const legacy:Omit<ReturnType<typeof fixture>['projects'][number],'alias'>&{alias?:string;categories:unknown[] }={...data.projects[0],categories:[],program:'보존할 사업',governmentTotal:0};delete legacy.alias;legacy.phases[0].cashBudget=2;
  const after=normalized({...data,projects:[legacy,data.projects[1]],history:[{id:'kept'}]});assert.equal(after.projects[0].phases[0].cashBudget,2000);assert.equal(after.projects[0].governmentTotal,0);assert.equal(after.projects[0].program,'보존할 사업');assert.equal(after.projects[1].phases[0].cashBudget,0);assert.equal(after.history[0].id,'kept');
 });
 
@@ -98,7 +101,7 @@ test('edits made during the first server write stay in the draft and a second sa
   pageCategories: { expenses:'expenses' }, tab: 'expenses', supabase,
   normalize: (value: unknown)=>value, syncNotifications: (value: unknown)=>value,
   loadStoredData: async(row: {payload: unknown})=>row.payload,
-  withoutHistory: ({history:_,...value}: typeof base)=>value,
+  withoutHistory: ({history:_,...value}: typeof base)=>{void _;return value;},
   applyPatches, diffData, findConflicts, pathKey, valueAt, retainUnsubmittedDrafts, collectWorkspaceRevisions, collectProjectInfoRevisions, collectPageChanges,
  });
  const save = run.saveCurrent!();
@@ -197,7 +200,7 @@ test('a timed-out write releases the button; retry saves newer input and a late 
   rawSetData:(next:typeof base|((value:typeof base)=>typeof base))=>{current=typeof next==='function'?next(current):next},
   uid:()=> 'history-id',patchDescription:()=> 'edited',pageLabels:{expenses:'사업비'},pageCategories:{expenses:'사업비'},tab:'expenses',
   normalize:(value:unknown)=>value,syncNotifications:(value:unknown)=>value,loadStoredData:async(row:{payload:unknown})=>row.payload,
-  withoutHistory:({history:_,...data}:typeof base)=>data,
+  withoutHistory:({history:_,...data}:typeof base)=>{void _;return data;},
   applyPatches,diffData,findConflicts,pathKey,valueAt,retainUnsubmittedDrafts,collectWorkspaceRevisions,collectProjectInfoRevisions,collectPageChanges,
  });
  await run.saveCurrent!();assert.deepEqual(busy,[true,false]);assert.equal(writes.length,1);assert.equal(current.projects[0].phases[0].cashBudget,100);assert.match(messages.at(-1)!,/응답 지연/);

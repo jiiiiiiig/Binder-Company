@@ -1,9 +1,10 @@
-import type { PdfLayoutPage, PdfLine, PdfText } from './pdf-layout.ts';
-import {hasOnlyInsurancePrintMarginText,isBlankInsurancePage} from './pdf-layout.ts';
+import type { PdfLayoutPage,PdfLine,PdfText } from './pdf-layout.ts';
+import { hasOnlyInsurancePrintMarginText,isBlankInsurancePage } from './pdf-layout.ts';
+import type { PdfGeometryPage,PdfMarkedContent,PdfOperators,PdfTextItem } from './pdf-port';
 type Matrix = number[];
 const identity=[1,0,0,1,0,0];
 /** Read every page, sequentially to bound memory. A failed page aborts the entire import. */
-export async function readAllPdfPages(pdf:{numPages:number;getPage:(n:number)=>Promise<any>},codes:Record<string,number>,verifyEmptyBody?:(page:any,layout:PdfLayoutPage)=>Promise<boolean>,verifyEmptyPage?:(page:any,layout:PdfLayoutPage)=>Promise<boolean>):Promise<PdfLayoutPage[]>{
+export async function readAllPdfPages<Page extends PdfGeometryPage>(pdf:{numPages:number;getPage:(n:number)=>Promise<Page>},codes:Record<string,number>,verifyEmptyBody?:(page:Page,layout:PdfLayoutPage)=>Promise<boolean>,verifyEmptyPage?:(page:Page,layout:PdfLayoutPage)=>Promise<boolean>):Promise<PdfLayoutPage[]>{
  if(!Number.isInteger(pdf.numPages)||pdf.numPages<1||pdf.numPages>60)throw new Error('PDF는 1~60페이지까지 처리할 수 있습니다.');
  const pages:PdfLayoutPage[]=[];
  for(let index=1;index<=pdf.numPages;index++){
@@ -29,7 +30,7 @@ function multiply(a:Matrix,b:Matrix):Matrix{return [a[0]*b[0]+a[2]*b[1],a[1]*b[0
 function point(m:Matrix,x:number,y:number):[number,number]{return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
 
 /** PDF.js 6 DrawOPS paths. Coordinates come from the actual PDF, never the browser viewport. */
-export function geometryFromPdfJs(input:{width:number;height:number;transform:number[];items:any[];ops:{fnArray:number[];argsArray:any[]};codes:Record<string,number>}):PdfLayoutPage {
+export function geometryFromPdfJs(input:{width:number;height:number;transform:number[];items:(PdfTextItem|PdfMarkedContent)[];ops:PdfOperators;codes:Record<string,number>}):PdfLayoutPage {
   const {transform,codes}=input,lines:PdfLine[]=[],text:PdfText[]=[];
   let hasNonTextPaint=false;
   const paintCodes=new Set(Object.entries(codes).filter(([name])=>(name.startsWith('paint')&&!['paintFormXObjectBegin','paintFormXObjectEnd'].includes(name))||['shadingFill','rawFillPath','setCharWidth','setCharWidthAndBounds'].includes(name)).map(([,code])=>code));
@@ -48,11 +49,11 @@ export function geometryFromPdfJs(input:{width:number;height:number;transform:nu
     const args=input.ops.argsArray[index];
     if(paintCodes.has(fn))hasNonTextPaint=true;
     // Type3 glyphs can draw arbitrary shapes without corresponding extracted text.
-    if(textCodes.has(fn)&&args?.some((glyphs:any)=>Array.isArray(glyphs)&&glyphs.some(g=>g&&typeof g==='object'&&g.operatorListId!=null)))hasNonTextPaint=true;
+    if(textCodes.has(fn)&&args?.some((glyphs:unknown)=>Array.isArray(glyphs)&&glyphs.some(g=>g&&typeof g==='object'&&g.operatorListId!=null)))hasNonTextPaint=true;
     if(fn===codes.save){stack.push([...matrix]);return;}if(fn===codes.restore){matrix=stack.pop()||[...identity];return;}
-    if(fn===codes.transform){matrix=multiply(matrix,args);return;}
+    if(fn===codes.transform){matrix=multiply(matrix,args as number[]);return;}
     if(fn!==codes.constructPath)return;
-    const [paint,paths]=args;if(paint===codes.clip||paint===codes.eoClip)return;
+    const [paint,paths]=args as [number,ArrayLike<number>[]];if(paint===codes.clip||paint===codes.eoClip)return;
     if(!nonPaintPaths.has(paint))hasNonTextPaint=true;
     // Preserve legacy endPath edges used by existing row/column geometry; they are not visible paint.
     const path=paths?.[0];if(!path||typeof path.length!=='number')return;

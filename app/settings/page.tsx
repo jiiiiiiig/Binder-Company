@@ -1,12 +1,13 @@
 "use client";
+import type { Session } from '@supabase/supabase-js';
+import Link from 'next/link';
+import { useEffect,useRef,useState } from 'react';
+import { googleOAuthOptions,oauthHashSession } from '../auth-flow';
+import DemoLogin,{ isDemoLoginEnvironment } from "../DemoLogin";
+import { getFinanceAccess } from '../finance/store';
+import { connectionFailure,connectionTimeoutMessage,watchInitialConnection } from '../initial-connection';
+import { supabase } from '../supabase';
 import BrandMark from "../ui/BrandMark";
-import DemoLogin, {isDemoLoginEnvironment} from "../DemoLogin";
-import {useEffect,useRef,useState} from 'react';
-import type {Session} from '@supabase/supabase-js';
-import {supabase} from '../supabase';
-import {googleOAuthOptions,oauthHashSession} from '../auth-flow';
-import {connectionFailure,connectionTimeoutMessage,watchInitialConnection} from '../initial-connection';
-import {getFinanceAccess} from '../finance/store';
 import GlobalAccessAdmin from './GlobalAccessAdmin';
 import './settings.css';
 
@@ -16,7 +17,7 @@ export default function SettingsPage(){
  const [viewer,setViewer]=useState<Viewer|null>(null),[ready,setReady]=useState(false),[error,setError]=useState(''),[email,setEmail]=useState('');
  const [connectionRetryRequired,setConnectionRetryRequired]=useState(false);
  const identity=useRef<string|null>(null),generation=useRef(0);
- useEffect(()=>{
+ useEffect(()=>{const lifetime=generation;
   let live=true,unsubscribe:(()=>void)|undefined;
   const connection=watchInitialConnection(stage=>{
    if(!live)return;live=false;generation.current++;
@@ -46,7 +47,7 @@ export default function SettingsPage(){
     const {data}=supabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>{if(live)void load(session);},0));unsubscribe=()=>data.subscription.unsubscribe();
    }catch(cause){if(live){const failure=connectionFailure('session',cause);setError(failure.message);setConnectionRetryRequired(failure.retryConnection);setReady(true);}}finally{connection.complete();}
   };
-  void init();return()=>{live=false;connection.cancel();generation.current++;unsubscribe?.();};
+  void init();return()=>{live=false;connection.cancel();lifetime.current++;unsubscribe?.();};
  },[]);
  const signIn=async()=>{
   setError('');if(email){generation.current++;identity.current=null;await supabase.auth.signOut({scope:'local'});setViewer(null);setEmail('');}
@@ -54,5 +55,5 @@ export default function SettingsPage(){
   const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:googleOAuthOptions(location.origin)});if(error)setError(`로그인 시작 실패: ${error.message}`);
  };
  if(viewer)return <GlobalAccessAdmin key={viewer.id} email={viewer.email} name={viewer.name} local={viewer.local} onAccessDenied={()=>{generation.current++;setViewer(null);setError('관리자 연결을 다시 확인해야 합니다. 다시 로그인해주세요.');}} onSignOut={async()=>{generation.current++;identity.current=null;await supabase.auth.signOut({scope:'local'});setViewer(null);setEmail('');setError('');}}/>;
- return <main className="auth-page"><section className="auth-card"><div className="brand-lockup auth-brand"><BrandMark className="brand-symbol"/><h1 className="brand-title"><span>전체 설정</span><strong>BINDER <em>바인더</em></strong></h1></div><p>{connectionRetryRequired?'연결을 완료하지 못했습니다.':ready?(demoAuth?'데모 계정으로 로그인하세요.':'관리자 Google 계정으로 로그인하세요.'):'관리자 연결을 확인하고 있습니다.'}</p>{email&&<p>{email}</p>}{error&&<div className="auth-error" role="alert">{error}</div>}{connectionRetryRequired?<button className="google-login" type="button" onClick={()=>location.reload()}>연결 다시 확인</button>:<>{ready&&!demoAuth&&<button className="google-login" type="button" onClick={()=>void signIn()}><b>G</b>{email?'다른 Google 계정 선택':'Google 계정 선택하여 로그인'}</button>}{ready&&<DemoLogin/>}</>}<a className="settings-auth-back" href="/">HR·과제관리로 이동</a></section></main>;
+ return <main className="auth-page"><section className="auth-card"><div className="brand-lockup auth-brand"><BrandMark className="brand-symbol"/><h1 className="brand-title"><span>전체 설정</span><strong>BINDER <em>바인더</em></strong></h1></div><p>{connectionRetryRequired?'연결을 완료하지 못했습니다.':ready?(demoAuth?'데모 계정으로 로그인하세요.':'관리자 Google 계정으로 로그인하세요.'):'관리자 연결을 확인하고 있습니다.'}</p>{email&&<p>{email}</p>}{error&&<div className="auth-error" role="alert">{error}</div>}{connectionRetryRequired?<button className="google-login" type="button" onClick={()=>location.reload()}>연결 다시 확인</button>:<>{ready&&!demoAuth&&<button className="google-login" type="button" onClick={()=>void signIn()}><b>G</b>{email?'다른 Google 계정 선택':'Google 계정 선택하여 로그인'}</button>}{ready&&<DemoLogin/>}</>}<Link className="settings-auth-back" href="/" prefetch={false}>HR·과제관리로 이동</Link></section></main>;
 }

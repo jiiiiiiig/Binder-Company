@@ -10,7 +10,7 @@ import { emptyRates } from "./calendar";
 import type { LiveWorkspaceContext } from "./context";
 import { active } from "./data";
 import type { Employee, Kind, MonthlyKind, Phase, Project } from "./model";
-export function createWorkspaceEdits(
+export function useWorkspaceEdits(
   context: Pick<
     LiveWorkspaceContext,
     | "dbLoaded"

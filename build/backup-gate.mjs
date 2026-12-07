@@ -1,8 +1,8 @@
-import {readFile,lstat,readdir} from 'node:fs/promises';
-import {resolve,relative,isAbsolute} from 'node:path';
-import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
-import {loadCompanyTarget} from './company-targets.mjs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { lstat,readdir,readFile } from 'node:fs/promises';
+import { isAbsolute,relative,resolve } from 'node:path';
+import { loadCompanyTarget } from './company-targets.mjs';
 const reject=()=>{throw new Error('Production preservation not verified');};
 const sha=value=>createHash('sha256').update(value).digest('hex');
 export function assertPreservation(candidate,receipt,now=Date.now()){
@@ -16,7 +16,7 @@ export async function verifyBackupProgram(root,authorization){
  if(authorization?.approved!==true||authorization.freeOnly!==true||authorization.maximumAdditionalCost!==0||!/^[a-f0-9]{64}$/.test(authorization.packageId||''))reject();
  const manifest=JSON.parse(await readFile(resolve(root,'installed-package.json'),'utf8'));
  if(manifest.packageId!==authorization.packageId||!Array.isArray(manifest.files))reject();
- const canonical=JSON.stringify(manifest.files).replace(/[^\x00-\x7f]/g,char=>'\\u'+char.charCodeAt(0).toString(16).padStart(4,'0'));
+ const canonical=JSON.stringify(manifest.files).split('').map(char=>char.charCodeAt(0)<=127?char:'\\u'+char.charCodeAt(0).toString(16).padStart(4,'0')).join('');
  if(sha(canonical)!==authorization.packageId)reject();
  const expectedPaths=new Set(manifest.files.filter(item=>item.path.startsWith('app/')).map(item=>item.path.slice(4)));
  const actualPaths=new Set();

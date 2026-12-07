@@ -1,9 +1,10 @@
 "use client";
-import {Fragment,useEffect,useMemo,useState} from 'react';
-import {DOCUMENTS,formatWon} from './FinanceForms';
-import {filterFinanceContracts,projectFinanceContracts,unassignedFinanceInvoices,type ContractDirectionFilter,type ContractInvoiceView,type FinanceContractView} from './contract-view';
-import type {FinanceContract,FinanceData,FinanceEntityType,FinanceInvoice} from './model';
+import { Fragment,useMemo,useState } from 'react';
+import { useScopedState } from '../ui/useScopedState';
+import { DOCUMENTS,formatWon } from './FinanceForms';
+import { filterFinanceContracts,projectFinanceContracts,unassignedFinanceInvoices,type ContractDirectionFilter,type ContractInvoiceView,type FinanceContractView } from './contract-view';
 import './finance-contracts.css';
+import type { FinanceContract,FinanceData,FinanceEntityType,FinanceInvoice } from './model';
 
 export type FinanceContractsProps={data:FinanceData;editable:boolean;search:string;selectedContractId:string|null;onSelectContract:(id:string|null)=>void;onEditContract:(contract?:FinanceContract)=>void;onEditInvoice:(invoice?:FinanceInvoice)=>void;onAddInvoice:(contract:FinanceContract)=>void;onAllocate:(invoiceId:string)=>void;onCredit:(creditInvoiceId?:string)=>void;onCancelInvoice:(invoice:FinanceInvoice)=>void;onEvidence:(type:FinanceEntityType,id:string)=>void;onOpenUnassigned:()=>void};
 const directionLabel=(direction:FinanceContract['direction'])=>direction==='sale'?'매출':'매입';
@@ -31,8 +32,7 @@ function InvoiceDetails({view,data,onEvidence,onCredit,editable}:{view:ContractI
 
 export default function FinanceContracts(props:FinanceContractsProps){
  const {data,editable,search,selectedContractId,onSelectContract,onEditContract,onEditInvoice,onAddInvoice,onAllocate,onCredit,onCancelInvoice,onEvidence,onOpenUnassigned}=props;
- const [direction,setDirection]=useState<ContractDirectionFilter>('all'),[expanded,setExpanded]=useState<Set<string>>(()=>new Set());
- useEffect(()=>setExpanded(new Set()),[selectedContractId]);
+ const [direction,setDirection]=useState<ContractDirectionFilter>('all'),[expanded,setExpanded]=useScopedState<Set<string>>(selectedContractId,()=>new Set());
  const projection=useMemo(()=>{try{return {views:projectFinanceContracts(data),error:''};}catch(cause){return {views:[],error:cause instanceof Error?cause.message:'계약 자료를 확인해주세요.'};}},[data]);
  const visible=useMemo(()=>filterFinanceContracts(projection.views,search,direction),[projection.views,search,direction]);
  const unassigned=unassignedFinanceInvoices(data),selected=projection.views.find(view=>view.contract.id===selectedContractId);

@@ -1,10 +1,11 @@
 import { supabase } from '../supabase';
-import {validateNotice,type InsuranceNotice} from './insurance.ts';
-import type {InsuranceNameChoice,InsuranceNameLink} from './name-links';
-import {refreshVersionedRows} from './incremental-rows';
-import {HrReadError} from './read-error';
+import { refreshVersionedRows } from './incremental-rows';
+import { validateNotice,type InsuranceNotice } from './insurance.ts';
+import type { InsuranceNameChoice,InsuranceNameLink } from './name-links';
+import { HrReadError } from './read-error';
 
-export function mapNotice(row:any):InsuranceNotice{
+type InsuranceDocumentRow={id:string;version:number;month:string;insurance_type:InsuranceNotice['type'];source_hash:string;entries:InsuranceNotice['entries'];created_at:string};
+export function mapNotice(row:InsuranceDocumentRow):InsuranceNotice{
   const notice:InsuranceNotice={id:row.id,version:row.version,month:row.month,type:row.insurance_type,
     sourceHash:row.source_hash,entries:row.entries,uploadedAt:row.created_at};
   validateNotice(notice);return notice;

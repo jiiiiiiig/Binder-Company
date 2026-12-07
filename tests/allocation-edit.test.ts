@@ -1,9 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';
-import {editProjectAllocation,participationRateChange,type EditableAllocation} from '../app/allocation-edit.ts';
-import {calculateLaborMonth,aggregateLabor} from '../app/hr/labor-engine.ts';
-import {resolveEmployeeInsurance,type InsuranceNotice,type NoticeAmounts} from '../app/hr/insurance.ts';
-import {collectPageChanges,pageVersions,previewPageVersion} from '../app/workspace-restore.ts';
-import {collectWorkspaceRevisions} from '../app/workspace-revisions.ts';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { editProjectAllocation,participationRateChange,type EditableAllocation } from '../app/allocation-edit.ts';
+import { resolveEmployeeInsurance,type InsuranceNotice,type NoticeAmounts } from '../app/hr/insurance.ts';
+import { aggregateLabor,calculateLaborMonth } from '../app/hr/labor-engine.ts';
+import { collectPageChanges,pageVersions,previewPageVersion } from '../app/workspace-restore.ts';
+import { collectWorkspaceRevisions } from '../app/workspace-revisions.ts';
 const person={id:'qa-person',joined:'2026-10',left:null,salaries:{'2026-10':3000,'2026-11':3000,'2026-12':3000}};
 const fixture=()=>({id:'qa-project',status:'참여중',start:'2026-10',end:'2026-12',multiplier:false,phases:[{id:'phase-1',start:'2026-10',end:'2026-12'}],allocations:[] as EditableAllocation[]});
 const mode=<T extends ReturnType<typeof fixture>>(p:T)=>editProjectAllocation(p,person.id,allocation=>({phaseKinds:{...allocation.phaseKinds,'phase-1':'현금'}}));
@@ -41,6 +42,6 @@ test('the first missing participation row can be restored through page history w
  const after={...before,projects:[{...project,...updated}]},history=[{id:'initial-participation-save',updatedAt:'2026-11-25T00:00:00Z',actorName:'검토 관리자',revisions:collectWorkspaceRevisions(before,after),pageChanges:collectPageChanges(before,after)}],scope={projectId:project.id,area:'labor' as const,title:'인건비'};
  const initial=pageVersions(history,scope).find(version=>version.initial)!;assert.ok(initial);
  const restored=previewPageVersion(after,history,scope,initial.id);assert.ok(restored);assert.equal(restored.data.projects[0].allocations.length,0);assert.deepEqual(restored.data.employees,before.employees);
- const tampered=structuredClone(history);(tampered[0].pageChanges[0].patches[0] as any).before={employeeId:'unknown-person',kind:'현금',rates:{}};
+ const tampered=structuredClone(history);(tampered[0].pageChanges[0].patches[0] as {before:unknown}).before={employeeId:'unknown-person',kind:'현금',rates:{}};
  assert.equal(previewPageVersion(after,tampered,scope,initial.id),null);
 });

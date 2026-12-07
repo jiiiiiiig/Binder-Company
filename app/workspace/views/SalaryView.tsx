@@ -4,7 +4,7 @@ import Grid from "../../TimelineGrid";
 import SectionHead from "../../ui/WorkspaceSection";
 import { ym } from "../calendar";
 import { active } from "../data";
-import { num, tk, won } from "../format";
+import { num,tk,won } from "../format";
 import type { Employee } from "../model";
 import type { WorkspaceController } from "../useWorkspaceController";
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
   ) => ReactNode;
   title: ReactNode;
 };
-export default function SalaryView({ controller, person, title }: Props) {
+export default function SalaryView({ controller, person }: Props) {
   const {
     addEmployee,
     analysis,

@@ -1,7 +1,8 @@
-import test from 'node:test';
+type LaborMatrix=Record<string,Record<string,Record<string,import('../app/hr/labor-engine.ts').LaborMonthResult>>>;
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
 const ids={owner:'00000000-0000-4000-8000-000000000001',editor:'00000000-0000-4000-8000-000000000002',viewer:'00000000-0000-4000-8000-000000000003',outsider:'00000000-0000-4000-8000-000000000004',unverified:'00000000-0000-4000-8000-000000000005'};
 type User=keyof typeof ids;
 async function fixture(){
@@ -39,7 +40,7 @@ test('stale name changes return a terminal conflict and preserve the confirmed l
   const before=JSON.stringify((await db.query('select to_jsonb(n) as link from hr_insurance_name_links n')).rows);
   await db.exec('reset role');const auditBefore=(await db.query<{n:number}>('select count(*)::int as n from hr_audit')).rows[0].n;
   await asUser(db,'owner');
-  await assert.rejects(db.query('select binder_remember_insurance_names($1)',[JSON.stringify([{...choice,employeeId:'excluded'}])]),(error:any)=>error.code==='PT409');
+  await assert.rejects(db.query('select binder_remember_insurance_names($1)',[JSON.stringify([{...choice,employeeId:'excluded'}])]),(error)=>(error as {code?:string}).code==='PT409');
   // Retrying the same confirmed value is deliberately idempotent, even with an old expectation.
   await db.query('select binder_remember_insurance_names($1)',[JSON.stringify([choice])]);
   assert.equal(JSON.stringify((await db.query('select to_jsonb(n) as link from hr_insurance_name_links n')).rows),before);
@@ -102,7 +103,7 @@ test('database labor RPC applies explicit synthetic exemption data without ident
   await db.query('update app_state set payload=$1 where id=1',[state()]);
   const timestamp=(await db.query<{t:string}>('select updated_at::text as t from app_state where id=1')).rows[0].t;
   await asUser(db,'viewer');
-  const cost=async()=>{const result=(await db.query<{s:any}>('select binder_hr_labor_amounts($1) as s',[timestamp])).rows[0].s;return result[project.id][employee.id]['2026-01'];};
+  const cost=async()=>{const result=(await db.query<{s:LaborMatrix}>('select binder_hr_labor_amounts($1) as s',[timestamp])).rows[0].s;return result[project.id][employee.id]['2026-01'];};
   assert.deepEqual((await cost()).issues,[]);
   await db.exec('reset role');employee.insuranceExemptions=[];await db.query('update app_state set payload=$1 where id=1',[state()]);await asUser(db,'viewer');assert.ok((await cost()).issues.length>0);
  }finally{await db.close();}

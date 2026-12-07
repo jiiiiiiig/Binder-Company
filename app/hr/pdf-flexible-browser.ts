@@ -1,8 +1,9 @@
-import { collectFlexibleInsurance, flexibleHeaderBoxes, needsFlexibleReview,readJoinedHealthDraft, readFlexiblePage, type FlexibleDraft } from './pdf-flexible.ts';
-import { detectInsuranceType,insuranceContentPages, isImageInsurancePage, type PdfLayoutPage, type PdfText } from './pdf-layout.ts';
-import { createOcrWorker } from './ocr-worker.ts';
-import { rasterTableLines } from './pdf-raster-grid.ts';
+import type { PDFPageProxy } from "pdfjs-dist";
 import type { InsuranceType } from './insurance.ts';
+import { createOcrWorker } from './ocr-worker.ts';
+import { collectFlexibleInsurance,flexibleHeaderBoxes,needsFlexibleReview,readFlexiblePage,readJoinedHealthDraft,type FlexibleDraft } from './pdf-flexible.ts';
+import { detectInsuranceType,insuranceContentPages,isImageInsurancePage,type PdfLayoutPage,type PdfText } from './pdf-layout.ts';
+import { rasterTableLines } from './pdf-raster-grid.ts';
 
 export function ocrWordPositions(tsv: string, scale: number, width: number, height: number): PdfText[] {
   return tsv.split(/\r?\n/).flatMap(line => {
@@ -15,7 +16,7 @@ export function ocrWordPositions(tsv: string, scale: number, width: number, heig
   });
 }
 
-type Pdf = { getPage: (n: number) => Promise<any> };
+type Pdf = { getPage: (n: number) => Promise<PDFPageProxy> };
 type Region = { left: number; right: number; top: number; bottom: number };
 
 async function withRenderedPage<T>(pdf: Pdf, index: number, annotationMode: number, action: (canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, scale: number) => Promise<T>) {

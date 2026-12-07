@@ -1,10 +1,10 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,unlink} from 'node:fs/promises';
-import {resolve} from 'node:path';
-import {tmpdir} from 'node:os';
-import {createHash} from 'node:crypto';
-import {assertPreservation,verifyBackupProgram,backupInstallationRoot} from '../build/backup-gate.mjs';
+import { createHash } from 'node:crypto';
+import { mkdir,mkdtemp,unlink,writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import test from 'node:test';
+import { assertPreservation,backupInstallationRoot,verifyBackupProgram } from '../build/backup-gate.mjs';
 const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
 test('company promotion cannot run the primary backup installation or authorize another company',()=>{
  const candidate={environment:'production',siteId:'company-b',origin:'https://b.example.invalid',projectRef:'b'.repeat(20),worker:'binder-b'};

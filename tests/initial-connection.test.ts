@@ -1,11 +1,12 @@
-import {workspaceSource} from './fixtures/workspace-source.ts';
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
-import {watchInitialConnection,connectionFailure,connectionTimeoutMessage,INITIAL_CONNECTION_TIMEOUT_MS} from '../app/initial-connection.ts';
-import {withLegacyInsuranceExemptions} from '../app/hr/legacy-exemptions.ts';
+import { withLegacyInsuranceExemptions } from '../app/hr/legacy-exemptions.ts';
+import { connectionFailure,connectionTimeoutMessage,INITIAL_CONNECTION_TIMEOUT_MS,watchInitialConnection } from '../app/initial-connection.ts';
+import type { FixtureAwaitable,FixtureContext,FixtureQuery } from './fixtures/query-types.ts';
+import { workspaceSource } from './fixtures/workspace-source.ts';
 const source=workspaceSource();
 const ast=ts.createSourceFile('page.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
 let effect:ts.Node|undefined;
@@ -16,14 +17,14 @@ function deferred<T>(){let resolve!:(v:T)=>void;const promise=new Promise<T>(r=>
 const session={user:{id:'fixture-user',email:'example@test.invalid',user_metadata:{}}};
 const flush=async()=>{for(let i=0;i<15;i++)await Promise.resolve();};
 function mount(stage:'session'|'permission'|'data'|'ready'|'permission-error'|'data-error'|'compatibility'|'compatibility-error'){
- const pending=deferred<any>(),state:Record<string,any>={},calls:string[]=[];let aborted=false,listener:((event:string,next:any)=>void)|undefined;
- const context:any={watchInitialConnection,connectionFailure,connectionTimeoutMessage,URLSearchParams,initialData:{},normalize:(v:any)=>v,syncNotifications:(v:any)=>v,withLegacyInsuranceExemptions,needsEmploymentDepartureMigration:()=>false,needsParticipationRangeMigration:()=>false,oauthHashSession:()=>null,sessionStorage:{getItem:()=>null,removeItem:()=>assert.fail('No navigation preference should be removed')},window:{location:{hash:'',pathname:'/',search:'',replace:()=>assert.fail('No redirect expected')},setTimeout},supabase:{rpc:()=>{const chain:any={abortSignal:(signal:AbortSignal)=>{signal.addEventListener('abort',()=>{aborted=true;},{once:true});return chain;},then:(yes:any,no:any)=>(stage==='compatibility'?pending.promise:Promise.resolve(stage==='compatibility-error'?{data:null,error:{message:'EXAMPLE_PRIVATE_PAYLOAD_DO_NOT_DISPLAY'}}:{data:{},error:null})).then(yes,no)};return chain;},auth:{getSession:()=>stage==='session'?pending.promise:Promise.resolve({data:{session},error:null}),onAuthStateChange:(cb:any)=>{listener=cb;return {data:{subscription:{unsubscribe(){listener=undefined;}}}};}},from:(table:string)=>{
+ const pending=deferred<unknown>(),state:Record<string,unknown>={},calls:string[]=[];let aborted=false,listener:((event:string,next:unknown)=>void)|undefined;
+ const context:FixtureContext={watchInitialConnection,connectionFailure,connectionTimeoutMessage,URLSearchParams,initialData:{},normalize:(v:unknown)=>v,syncNotifications:(v:unknown)=>v,withLegacyInsuranceExemptions,needsEmploymentDepartureMigration:()=>false,needsParticipationRangeMigration:()=>false,oauthHashSession:()=>null,sessionStorage:{getItem:()=>null,removeItem:()=>assert.fail('No navigation preference should be removed')},window:{location:{hash:'',pathname:'/',search:'',replace:()=>assert.fail('No redirect expected')},setTimeout},supabase:{rpc:()=>{const chain:FixtureAwaitable<unknown>={abortSignal:(signal:AbortSignal)=>{signal.addEventListener('abort',()=>{aborted=true;},{once:true});return chain;},then:(yes,no)=>(stage==='compatibility'?pending.promise:Promise.resolve(stage==='compatibility-error'?{data:null,error:{message:'EXAMPLE_PRIVATE_PAYLOAD_DO_NOT_DISPLAY'}}:{data:{},error:null})).then(yes,no)};return chain;},auth:{getSession:()=>stage==='session'?pending.promise:Promise.resolve({data:{session},error:null}),onAuthStateChange:(cb:NonNullable<typeof listener>)=>{listener=cb;return {data:{subscription:{unsubscribe(){listener=undefined;}}}};}},from:(table:string)=>{
   calls.push(table);const value=table==='authorized_users'?{data:{display_name:'Example',role:'editor',active:true},error:null}:{data:{payload:{employees:[],projects:[]},updated_at:'2026-01-01'},error:null};
   const wait=(stage==='permission'&&table==='authorized_users')||(stage==='data'&&table==='app_state');
   const failed=(stage==='permission-error'&&table==='authorized_users')||(stage==='data-error'&&table==='app_state');
-  const chain:any={select:()=>chain,eq:()=>chain,maybeSingle:()=>chain,abortSignal:(signal:AbortSignal)=>{signal.addEventListener('abort',()=>{aborted=true;},{once:true});return chain;},then:(yes:any,no:any)=>(wait?pending.promise:Promise.resolve(failed?{data:null,error:{code:'PGRST003',message:'EXAMPLE_PRIVATE_PAYLOAD_DO_NOT_DISPLAY'}}:value)).then(yes,no)};return chain;
+  const chain:FixtureQuery<unknown>={select:()=>chain,eq:()=>chain,maybeSingle:()=>chain,abortSignal:(signal:AbortSignal)=>{signal.addEventListener('abort',()=>{aborted=true;},{once:true});return chain;},then:(yes,no)=>(wait?pending.promise:Promise.resolve(failed?{data:null,error:{code:'PGRST003',message:'EXAMPLE_PRIVATE_PAYLOAD_DO_NOT_DISPLAY'}}:value)).then(yes,no)};return chain;
  }}};
- for(const name of new Set([...effect!.getText(ast).matchAll(/\b(set[A-Z]\w*|rawSetData)\(/g)].map(m=>m[1])))context[name]=(value:any)=>{state[name]=value;};
+ for(const name of new Set([...effect!.getText(ast).matchAll(/\b(set[A-Z]\w*|rawSetData)\(/g)].map(m=>m[1])))context[name]=(value:unknown)=>{state[name]=value;};
  const cleanup=new vm.Script(executable).runInNewContext(context) as ()=>void;
  return {state,calls,pending,cleanup,aborted:()=>aborted,listener:()=>listener};
 }

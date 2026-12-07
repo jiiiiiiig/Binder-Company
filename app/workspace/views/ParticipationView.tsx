@@ -30,7 +30,6 @@ type Props = {
 export default function ParticipationView({
   controller,
   person,
-  title,
 }: Props) {
   const {
     data,

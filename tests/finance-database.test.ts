@@ -1,7 +1,8 @@
-import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import type { FinanceSnapshot,StoredFinanceAttachment } from '../app/finance/store.ts';
 
 const UID={owner:'00000000-0000-0000-0000-000000000001',editor:'00000000-0000-0000-0000-000000000002',viewer:'00000000-0000-0000-0000-000000000003',hr:'00000000-0000-0000-0000-000000000004',unverified:'00000000-0000-0000-0000-000000000005'};
 const EMAIL={owner:'owner@example.invalid',editor:'finance-editor@example.invalid',viewer:'finance-viewer@example.invalid',hr:'hr-editor@example.invalid',unverified:'unverified@example.invalid'};
@@ -33,10 +34,10 @@ async function setup(){
  return db;
 }
 async function asUser(db:PGlite,key:keyof typeof UID,email:string=EMAIL[key]){await db.exec('reset role');await db.query(`select set_config('test.uid',$1,false),set_config('test.email',$2,false)`,[UID[key],email]);await db.exec('set role authenticated');}
-const save=async(db:PGlite,data:unknown,revision:number)=>(await db.query<{s:any}>('select binder_finance_save($1,$2) s',[JSON.stringify(data),revision])).rows[0].s;
-const snapshot=async(db:PGlite)=>(await db.query<{s:any}>('select binder_finance_snapshot() s')).rows[0].s;
+const save=async(db:PGlite,data:unknown,revision:number)=>(await db.query<{s:FinanceSnapshot}>('select binder_finance_save($1,$2) s',[JSON.stringify(data),revision])).rows[0].s;
+const snapshot=async(db:PGlite)=>(await db.query<{s:FinanceSnapshot}>('select binder_finance_snapshot() s')).rows[0].s;
 const member=async(db:PGlite,key:'editor'|'viewer',role=key,version=0,active=true)=>db.query('select binder_finance_member($1,$2,$3,$4)',[EMAIL[key],role,active,version]);
-const prepare=async(db:PGlite,extra:{name?:string;mime?:string;size?:number;previous?:string}={})=>(await db.query<{a:any}>('select binder_finance_prepare_upload($1,$2,$3,$4,$5,$6,$7,$8) a',['contract','C-1','contract',extra.name??'contract.pdf',extra.mime??'application/pdf',extra.size??5,'a'.repeat(64),extra.previous??null])).rows[0].a;
+const prepare=async(db:PGlite,extra:{name?:string;mime?:string;size?:number;previous?:string}={})=>(await db.query<{a:StoredFinanceAttachment}>('select binder_finance_prepare_upload($1,$2,$3,$4,$5,$6,$7,$8) a',['contract','C-1','contract',extra.name??'contract.pdf',extra.mime??'application/pdf',extra.size??5,'a'.repeat(64),extra.previous??null])).rows[0].a;
 
 test('Finance DB: additive schema, owner-only bootstrap, separate verified membership and atomic stale rejection',async()=>{
  const db=await setup();try{
@@ -81,13 +82,13 @@ test('Finance DB: immutable UUID original, pending quarantine, strict RLS despit
   await assert.rejects(db.query('insert into storage.objects(bucket_id,name,metadata) values($1,$2,$3)',['finance-evidence',pending.path,JSON.stringify({size:6,mimetype:'application/pdf'})]),/row-level security/);
   await asUser(db,'editor');await assert.rejects(db.query('insert into storage.objects(bucket_id,name,metadata) values($1,$2,$3)',['finance-evidence',pending.path,JSON.stringify({size:5,mimetype:'application/pdf'})]),/row-level security/);
   await asUser(db,'owner');await db.query('insert into storage.objects(bucket_id,name,metadata) values($1,$2,$3)',['finance-evidence',pending.path,JSON.stringify({size:5,mimetype:'application/pdf'})]);
-  const active=(await db.query<{a:any}>('select binder_finance_finalize_upload($1) a',[pending.id])).rows[0].a;assert.equal(active.status,'active');assert.equal(active.revision,2);
+  const active=(await db.query<{a:StoredFinanceAttachment}>('select binder_finance_finalize_upload($1) a',[pending.id])).rows[0].a;assert.equal(active.status,'active');assert.equal(active.revision,2);
   const updated=await db.query(`update storage.objects set metadata='{"size":9}' where name=$1 returning *`,[active.path]);assert.equal(updated.rows.length,0);
   const deleted=await db.query('delete from storage.objects where name=$1 returning *',[active.path]);assert.equal(deleted.rows.length,0);
   const forged={...fixture(),attachments:[{id:'forged',path:'wrong-bucket/secret',status:'active'}]};const saved=await save(db,forged,1);assert.equal(saved.data.attachments[0].id,active.id);assert.equal(saved.data.attachments[0].path,active.path);
   await asUser(db,'viewer');assert.equal((await db.query('select * from storage.objects')).rows.length,1);await db.query('select binder_finance_download($1)',[active.id]);await assert.rejects(prepare(db),/권한/);
   await asUser(db,'hr');assert.equal((await db.query('select * from storage.objects')).rows.length,0);await assert.rejects(db.query('select binder_finance_download($1)',[active.id]),/권한/);
-  await asUser(db,'owner');const trashed=(await db.query<{a:any}>('select binder_finance_attachment_status($1,$2,$3) a',[active.id,'trashed',2])).rows[0].a;assert.equal(trashed.status,'trashed');
+  await asUser(db,'owner');const trashed=(await db.query<{a:StoredFinanceAttachment}>('select binder_finance_attachment_status($1,$2,$3) a',[active.id,'trashed',2])).rows[0].a;assert.equal(trashed.status,'trashed');
   await assert.rejects(db.query('select binder_finance_attachment_status($1,$2,$3)',[active.id,'active',2]),/먼저 변경/);
   await asUser(db,'viewer');assert.equal((await db.query('select * from storage.objects')).rows.length,0);await assert.rejects(db.query('select binder_finance_download($1)',[active.id]),/권한/);
   await asUser(db,'owner');await db.query('select binder_finance_download($1)',[active.id]);await db.query('select binder_finance_attachment_status($1,$2,$3)',[active.id,'active',3]);
@@ -139,7 +140,7 @@ test('Finance DB: optional legacy creditOffsets and full unpaid correction use e
   await asUser(db,'owner');const legacy={...fixture(),creditOffsets:undefined};assert.deepEqual((await save(db,legacy,0)).data.creditOffsets,[]);
   const next={...offsetFixture(),creditOffsets:[{id:'O-1',invoiceId:'I-1',creditInvoiceId:'I-2',amount:110000}]};
   const saved=await save(db,next,1);assert.deepEqual(saved.data.creditOffsets,next.creditOffsets);assert.equal(saved.data.bankTransactions.length,0);assert.equal(saved.data.allocations.length,0);
-  const audit=(await db.query<{a:any}>('select after_value a from finance_audit where action=$1 order by created_at desc limit 1',['state.save'])).rows[0].a;
+  const audit=(await db.query<{a:{revision:number;payload:import('../app/finance/model.ts').FinanceData}}>('select after_value a from finance_audit where action=$1 order by created_at desc limit 1',['state.save'])).rows[0].a;
   assert.deepEqual(audit.payload.creditOffsets,next.creditOffsets,'server audit includes the exact offset payload');
  }finally{await db.close();}
 });

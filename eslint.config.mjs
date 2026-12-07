@@ -12,7 +12,12 @@ const eslintConfig = defineConfig([
     ".next/**",
     "dist/**",
     "out/**",
-    "build/**",
+    ".vinext/**",
+    ".wrangler/**",
+    "work/**",
+    "coverage/**",
+    "public/ocr/**",
+    "worker-configuration.d.ts",
     "next-env.d.ts",
   ]),
   eslint.configs.recommended,
@@ -30,7 +35,9 @@ const eslintConfig = defineConfig([
         ...globals.serviceworker,
       },
     },
+    rules: {"jsx-a11y/no-noninteractive-tabindex":["error",{roles:["tabpanel","region"]}]},
     settings: {
+      "jsx-a11y": {components:{CalendarInput:"input"}},
       react: {
         version: "detect",
       },

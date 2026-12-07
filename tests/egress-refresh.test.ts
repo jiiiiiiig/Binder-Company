@@ -1,10 +1,11 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
-import {startForegroundRefresh} from '../app/foreground-refresh.ts';
-import {refreshVersionedRows} from '../app/hr/incremental-rows.ts';
+import { startForegroundRefresh } from '../app/foreground-refresh.ts';
+import { refreshVersionedRows } from '../app/hr/incremental-rows.ts';
+import type { FixtureContext } from './fixtures/query-types.ts';
 const flush=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
 type Row={id:string;version:number;entries:string[]};
 const rows=():Row[]=>Array.from({length:48},(_,i)=>({id:'notice-'+i,version:1,entries:Array.from({length:60},(_,j)=>'Example record '+j+' '.repeat(80))}));
@@ -59,11 +60,11 @@ let refresh:ts.ArrowFunction|undefined;function visit(node:ts.Node){if(ts.isVari
 const script=ts.transpileModule('run.refresh='+refresh.getText(ast),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 class FixtureAccessError extends Error{code='42501';}
 test('finance polls fetch full data only for changed stamps, preserve drafts, and recheck access',async()=>{
- const run:{refresh?:()=>Promise<void>}={},state:any={},stampRef={current:null as string|null},dirtyRef={current:false};let stamp='first',fullReads=0,revoked=false,deny=false;
+ const run:{refresh?:()=>Promise<void>}={},state:Record<string,unknown>={},stampRef={current:null as string|null},dirtyRef={current:false};let stamp='first',fullReads=0,revoked=false,deny=false;
  const snapshot={role:'owner',revision:1,data:{contracts:[]}};
- const context:any={run,viewer:{local:false},operation:{current:0},mounted:{current:true},stampRef,dirtyRef,editingDialogRef:{current:false},revisionRef:{current:1},revokeRef:{current:()=>{revoked=true}},
+ const context:FixtureContext={run,viewer:{local:false},operation:{current:0},mounted:{current:true},stampRef,dirtyRef,editingDialogRef:{current:false},revisionRef:{current:1},revokeRef:{current:()=>{revoked=true}},
   loadFinanceStamp:async()=>{if(deny)throw new FixtureAccessError();return {role:'owner',key:stamp};},loadFinance:async()=>{fullReads++;return snapshot;},FinanceStoreError:FixtureAccessError,structuredClone};
- for(const name of ['setRole','setData','setBase','setRevision','setRemote','setLoading','setMessage'])context[name]=(value:any)=>{state[name]=value;};
+ for(const name of ['setRole','setData','setBase','setRevision','setRemote','setLoading','setMessage'])context[name]=(value:unknown)=>{state[name]=value;};
  new vm.Script(script).runInNewContext(context);
  await run.refresh!();await run.refresh!();assert.equal(fullReads,1);
  stamp='attachment-only-change';await run.refresh!();assert.equal(fullReads,2);

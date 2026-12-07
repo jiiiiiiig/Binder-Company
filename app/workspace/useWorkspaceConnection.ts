@@ -4,15 +4,15 @@ import { useEffect } from "react";
 import { oauthHashSession } from "../auth-flow";
 import { needsEmploymentDepartureMigration } from "../employment";
 import {
-  connectionFailure,
-  connectionTimeoutMessage,
-  watchInitialConnection,
+connectionFailure,
+connectionTimeoutMessage,
+watchInitialConnection,
 } from "../initial-connection";
 import { needsParticipationRangeMigration } from "../participation";
 import { supabase } from "../supabase";
 import type { LiveWorkspaceContext } from "./context";
 import { loadStoredData } from "./load";
-import type { Data, Viewer } from "./model";
+import type { Data,Viewer } from "./model";
 export function useWorkspaceConnection(
   context: Pick<
     LiveWorkspaceContext,
@@ -269,5 +269,5 @@ export function useWorkspaceConnection(
       connection.cancel();
       authSubscription?.unsubscribe();
     };
-  }, [initialData]);
+  }, [initialData,rawSetData,setAuthError,setAuthReady,setBaseData,setBaseUpdatedAt,setConnectionRetryRequired,setDbLoaded,setDeniedEmail,setRemoteNotice,setSaved,setViewer]);
 }

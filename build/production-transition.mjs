@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import { createHash } from 'node:crypto';
 const files=['20261102_environment_identity.sql','20261103_rpc_conflict_status.sql','20261109_connection_health.sql','20261110_legacy_exemption_bridge.sql','20261110_schema_revisions.sql'];
 const body=source=>source.replaceAll('\r\n','\n').split('\n').filter(line=>!/^\s*(?:begin|commit);\s*$/i.test(line)).join('\n');
 const fingerprint=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
@@ -18,7 +18,7 @@ begin
  select prosrc into old_owner from pg_proc where oid=to_regprocedure('public.binder_is_access_owner()') and md5(pg_get_functiondef(oid))='${expected.owner}';
  select prosrc into old_calculator from pg_proc where oid=to_regprocedure('public.binder_hr_labor_amounts(timestamptz)') and md5(pg_get_functiondef(oid))='${expected.calculator}';
  if old_owner is null or old_calculator is null or to_regclass('public.binder_environment_owner') is not null then raise exception 'Reviewed baseline differs';end if;
- select count(*),min(m[1]) into email_matches,owner_email from regexp_matches(old_owner,$email$'([^'[:space:]@]+@[^'[:space:]@]+\.[^'[:space:]@]+)'$email$,'g') r(m);
+ select count(*),min(m[1]) into email_matches,owner_email from regexp_matches(old_owner,$email$'([^'[:space:]@]+@[^'[:space:]@]+.[^'[:space:]@]+)'$email$,'g') r(m);
  if email_matches<>1 then raise exception 'Existing owner identity is ambiguous';end if;
  -- Approved owner linkage stays inside PostgreSQL; no account identifier is returned to the operator.
  select array_agg(id) into owner_ids from auth.users where lower(email)=lower(owner_email) and email_confirmed_at is not null;

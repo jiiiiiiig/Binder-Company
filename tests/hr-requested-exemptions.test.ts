@@ -1,8 +1,10 @@
+type ProfileRow={employee_id:string;version:number;updated_at:string;profile:{hireDate?:string|null;lastWorkingDate?:string|null;customNote?:string;effective:Record<string,ReturnType<typeof setting>>}};
+type ProfileAudit={target:string;actor_id:string;action:string;before_value:ProfileRow|null;after_value:ProfileRow};
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
-import {readFileSync} from 'node:fs';
-import {PGlite} from '@electric-sql/pglite';
-import {payrollSettingsForMonth} from '../app/hr/payroll.ts';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { payrollSettingsForMonth } from '../app/hr/payroll.ts';
 
 const operation=readFileSync(new URL('./fixtures/synthetic-payroll-adjustment.sql',import.meta.url),'utf8');
 const actor='00000000-0000-0000-0000-000000000001';
@@ -23,10 +25,10 @@ async function setup(){
  await db.query('insert into app_state(id,payload) values(1,$1)',[JSON.stringify({employees,projects:[{id:'unchanged'}]})]);
  return db;
 }
-async function save(db:PGlite,id:string,profile:any,version=4){await db.query('insert into hr_employee_profiles(employee_id,version,profile,updated_by) values($1,$2,$3,$4)',[id,version,JSON.stringify(profile),actor]);}
-async function profiles(db:PGlite){return (await db.query<any>('select * from hr_employee_profiles order by employee_id')).rows;}
-const at=(row:any,month:string)=>payrollSettingsForMonth({...row.profile,employeeId:row.employee_id,version:row.version},month);
-const comparableRow=(row:any)=>({...row,updated_at:new Date(row.updated_at).toISOString()});
+async function save(db:PGlite,id:string,profile:unknown,version=4){await db.query('insert into hr_employee_profiles(employee_id,version,profile,updated_by) values($1,$2,$3,$4)',[id,version,JSON.stringify(profile),actor]);}
+async function profiles(db:PGlite){return (await db.query<ProfileRow>('select * from hr_employee_profiles order by employee_id')).rows;}
+const at=(row:ProfileRow|undefined,month:string)=>payrollSettingsForMonth({...row!.profile,employeeId:row!.employee_id,version:row!.version},month);
+const comparableRow=(row:ProfileRow|null|undefined)=>({...row,updated_at:new Date(row!.updated_at).toISOString()});
 async function untouched(db:PGlite){return JSON.stringify((await db.query('select (select jsonb_agg(t order by id) from app_state t) app,(select jsonb_agg(t order by id) from hr_insurance_documents t) notices')).rows);}
 
 test('requested exemptions patch all existing boundaries, preserve unrelated fields/data, and keep an exact audit',async()=>{
@@ -38,7 +40,7 @@ test('requested exemptions patch all existing boundaries, preserve unrelated fie
   await save(db,'LEE',lee);await save(db,'KIM',kim);await save(db,'HEO',heo);await save(db,'OTHER',other);
   const before=await profiles(db),original=await untouched(db);
   await db.exec(operation);
-  const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id);
+  const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id)!;
   assert.equal(await untouched(db),original);
   assert.deepEqual(get('OTHER'),before.find(r=>r.employee_id==='OTHER'));
   assert.equal(get('LEE').profile.customNote,'preserve');assert.equal(get('LEE').profile.hireDate,lee.hireDate);assert.equal(get('KIM').profile.lastWorkingDate,kim.lastWorkingDate);
@@ -52,7 +54,7 @@ test('requested exemptions patch all existing boundaries, preserve unrelated fie
   assert.deepEqual(at(get('KIM'),'2028-01'),setting(250000,200000,4,2));
   assert.deepEqual(at(get('HEO'),'2021-03'),setting(0,0,3,2));
   assert.deepEqual(at(get('HEO'),'2029-01'),setting(0,0,2,1));
-  const audit=(await db.query<any>('select * from hr_audit order by target')).rows;
+  const audit=(await db.query<ProfileAudit>('select * from hr_audit order by target')).rows;
   assert.deepEqual(audit.map(r=>r.target),['HEO','KIM','LEE']);
   for(const a of audit){assert.equal(a.actor_id,actor);assert.equal(a.action,'payroll.profile');assert.deepEqual(comparableRow(a.before_value),comparableRow(before.find(r=>r.employee_id===a.target)));assert.deepEqual(comparableRow(a.after_value),comparableRow(get(a.target)));assert.equal(get(a.target).version,5);}
   const once=JSON.stringify(rows);await db.exec(operation);assert.equal(JSON.stringify(await profiles(db)),once);assert.equal((await db.query('select * from hr_audit')).rows.length,3);
@@ -60,13 +62,13 @@ test('requested exemptions patch all existing boundaries, preserve unrelated fie
 });
 
 test('requested exemptions create editable profiles from defaults without inventing employment dates',async()=>{
- const db=await setup();try{await db.exec(operation);const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id);
+ const db=await setup();try{await db.exec(operation);const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id)!;
   assert.equal(rows.length,3);assert.deepEqual(at(get('LEE'),'2024-01'),setting(200000,200000));
   assert.deepEqual(at(get('KIM'),'2026-06'),setting());assert.deepEqual(at(get('KIM'),'2026-07'),setting(200000,200000));
   assert.deepEqual(at(get('HEO'),'2022-01'),setting(0,0));assert.deepEqual(at(get('HEO'),'2030-01'),setting(0,0));
   for(const row of rows){assert.equal(row.version,1);assert.equal(row.profile.hireDate,null);assert.equal(row.profile.lastWorkingDate,null);}
-  assert.equal((await db.query<any>('select before_value from hr_audit')).rows.every(r=>r.before_value===null),true);
-  const heo=get('HEO');heo.profile.effective['2027-01']=setting(50000,10000);await db.query('update hr_employee_profiles set profile=$1 where employee_id=$2',[JSON.stringify(heo.profile),'HEO']);
+  assert.equal((await db.query<{before_value:ProfileRow|null}>('select before_value from hr_audit')).rows.every(r=>r.before_value===null),true);
+  const heo=get('HEO')!;heo.profile.effective['2027-01']=setting(50000,10000);await db.query('update hr_employee_profiles set profile=$1 where employee_id=$2',[JSON.stringify(heo.profile),'HEO']);
   assert.deepEqual(at((await profiles(db)).find(r=>r.employee_id==='HEO'),'2027-01'),setting(50000,10000),'stored values remain editable, not hardcoded in runtime');
  }finally{await db.close();}
 });
@@ -75,7 +77,7 @@ test('new cutovers do not retroactively copy later family settings',async()=>{
  const db=await setup();try{
   await save(db,'LEE',{hireDate:null,lastWorkingDate:null,effective:{'2026-10':setting(200000,200000,2,1)}},1);
   await save(db,'KIM',{hireDate:null,lastWorkingDate:null,effective:{'2026-10':setting(200000,200000,2,1)}},1);
-  await db.exec(operation);const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id);
+  await db.exec(operation);const rows=await profiles(db),get=(id:string)=>rows.find(r=>r.employee_id===id)!;
   assert.deepEqual(at(get('LEE'),'2024-01'),setting(200000,200000,1,0));
   assert.deepEqual(at(get('LEE'),'2026-10'),setting(200000,200000,2,1));
   assert.deepEqual(at(get('KIM'),'2026-06'),setting(200000,0,1,0));

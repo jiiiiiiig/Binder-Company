@@ -1,10 +1,11 @@
-import {insuranceContentPages,isBlankInsurancePage,isImageInsurancePage,type PdfLayoutPage} from './pdf-layout.ts';
-import {readPensionImage,type PensionImageContext,type ImagePensionDraft} from './pension-image.ts';
-import {createOcrWorker} from './ocr-worker.ts';
+import type { PDFPageProxy } from "pdfjs-dist";
+import { createOcrWorker } from './ocr-worker.ts';
+import { insuranceContentPages,isBlankInsurancePage,isImageInsurancePage,type PdfLayoutPage } from './pdf-layout.ts';
+import { readPensionImage,type ImagePensionDraft,type PensionImageContext } from './pension-image.ts';
 
 const IMAGE_DOCUMENT_TIMEOUT_MS=180000;
 /** Document pixels/recognized text stay in this tab. Only pinned public OCR assets are downloaded. */
-export async function readImagePensionPages(pdf:{numPages:number;getPage:(n:number)=>Promise<any>},layouts:PdfLayoutPage[],signal?:AbortSignal):Promise<ImagePensionDraft>{
+export async function readImagePensionPages(pdf:{numPages:number;getPage:(n:number)=>Promise<PDFPageProxy>},layouts:PdfLayoutPage[],signal?:AbortSignal):Promise<ImagePensionDraft>{
  const contentPages=insuranceContentPages(layouts),reference=contentPages[0];
  if(layouts.length!==pdf.numPages||!reference||contentPages.some(page=>!isImageInsurancePage(page)))throw new Error('글자와 이미지가 섞인 문서는 임의로 인식하지 않습니다. 보험별 원본 PDF를 선택해주세요.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),IMAGE_DOCUMENT_TIMEOUT_MS);

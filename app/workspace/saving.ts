@@ -33,7 +33,7 @@ import type {
   Project,
   WorkspaceSaveSnapshot,
 } from "./model";
-export function createWorkspaceSaveActions(
+export function useWorkspaceSaveActions(
   context: Pick<
     LiveWorkspaceContext,
     | "baseData"

@@ -1,16 +1,16 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
-import {inspectInsuranceWorkbook,parseInsuranceSheets,noticeFromWorkbook} from './insurance-workbook';
-import {detectWorkbookMetadata} from './workbook-metadata';
-import {registerWorkbook,type WorkbookReview,type WorkbookDecision} from './workbook-registration';
-import {runUploadQueue,type UploadResult} from './upload-queue';
-import {INSURANCE_TYPES,insuranceLabels,compareNotices,splitNoticeAmounts,contributionTotals,type InsuranceNotice,type InsuranceType} from './insurance';
-import {loadInsurance,loadInsuranceNameLinks,saveInsurance} from './store';
-import {requireCurrentInsuranceReader} from './reader-version';
-import {environment,timelineStartYear} from '../runtime-environment';
-import {priorRetirementMatcher,type WorkbookEmployee} from './workbook-employees';
+import { useEffect,useRef,useState } from 'react';
+import { environment,timelineStartYear } from '../runtime-environment';
 import HrDialog from './HrDialog';
+import { compareNotices,contributionTotals,INSURANCE_TYPES,insuranceLabels,splitNoticeAmounts,type InsuranceNotice,type InsuranceType } from './insurance';
+import { inspectInsuranceWorkbook,noticeFromWorkbook,parseInsuranceSheets } from './insurance-workbook';
 import InsuranceFilePicker from './InsuranceFilePicker';
+import { requireCurrentInsuranceReader } from './reader-version';
+import { loadInsurance,loadInsuranceNameLinks,saveInsurance } from './store';
+import { runUploadQueue,type UploadResult } from './upload-queue';
+import { priorRetirementMatcher,type WorkbookEmployee } from './workbook-employees';
+import { detectWorkbookMetadata } from './workbook-metadata';
+import { registerWorkbook,type WorkbookDecision,type WorkbookReview } from './workbook-registration';
 const defaultRepository={load:loadInsurance,loadNames:loadInsuranceNameLinks,save:saveInsurance};
 type Metadata={fileName:string;month:string;type:InsuranceType;unknownMonth:boolean;unknownType:boolean;conflict:boolean;reuse:boolean};
 type MetadataChoice={action:'apply'|'skip'|'stop';month:string;type:InsuranceType;reuse:boolean};
@@ -22,7 +22,8 @@ export default function InsuranceWorkbookUpload({employees,months,onNotices,onDi
  const [progress,setProgress]=useState<{name:string;index:number;total:number}|null>(null),[results,setResults]=useState<UploadResult[]>([]);
  const active=useRef(true),running=useRef(false),stopped=useRef(false),resolveReview=useRef<((choice:WorkbookDecision)=>void)|null>(null),resolveMetadata=useRef<((choice:MetadataChoice)=>void)|null>(null);
  useEffect(()=>{active.current=true;return()=>{active.current=false;stopped.current=true;resolveReview.current?.({action:'stop',mapping:{}});resolveMetadata.current?.({action:'stop',month:'',type:'health',reuse:false});};},[]);
- useEffect(()=>{onDirtyChange(busy||!!draft||!!metadata);return()=>onDirtyChange(false);},[busy,!!draft,!!metadata,onDirtyChange]);
+ const hasReview=!!draft,hasMetadata=!!metadata;
+ useEffect(()=>{onDirtyChange(busy||hasReview||hasMetadata);return()=>onDirtyChange(false);},[busy,hasReview,hasMetadata,onDirtyChange]);
  const isActive=()=>active.current&&!stopped.current;
  function decide(action:WorkbookDecision['action']){const resolve=resolveReview.current;if(!resolve)return;resolveReview.current=null;setDraft(null);resolve({action,mapping:draft?.mapping||{}});}
  function decideMetadata(action:MetadataChoice['action']){const resolve=resolveMetadata.current;if(!resolve||!metadata)return;resolveMetadata.current=null;setMetadata(null);resolve({action,month:metadata.month,type:metadata.type,reuse:metadata.reuse});}

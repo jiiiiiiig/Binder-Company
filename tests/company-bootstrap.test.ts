@@ -1,11 +1,11 @@
-import {companyFixtureRoot} from './fixtures/company-root.ts';
-import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
-import {PGlite} from '@electric-sql/pglite';
-import {makeFreshSchema} from '../build/fresh-schema.mjs';
-import {makeCompanySeed} from '../build/company-bootstrap.mjs';
-import {assertValidFinanceData} from '../app/finance/model.ts';
-import {assertWorkspaceShape} from '../app/empty-workspace.ts';
+import test from 'node:test';
+import { assertWorkspaceShape } from '../app/empty-workspace.ts';
+import { assertValidFinanceData } from '../app/finance/model.ts';
+import { makeCompanySeed } from '../build/company-bootstrap.mjs';
+import { makeFreshSchema } from '../build/fresh-schema.mjs';
+import { companyFixtureRoot } from './fixtures/company-root.ts';
 const owner='owner@example.invalid',id='00000000-0000-4000-8000-000000000001';
 async function fixture(){
  const db=new PGlite();
@@ -23,11 +23,11 @@ test('initial company owner can access a valid empty workspace without copied de
  const db=await fixture();try{
   await db.query('insert into auth.users values($1,$2,now(),$3)',[id,owner,{provider:'google'}]);
   await db.exec(await makeCompanySeed('secondary',owner,companyFixtureRoot));
-  const hr=(await db.query<any>('select payload from public.app_state')).rows[0].payload;
-  const finance=(await db.query<any>('select payload from public.finance_state')).rows[0].payload;
+  const hr=(await db.query<{payload:ReturnType<typeof import('../app/empty-workspace.ts').emptyWorkspace>}>('select payload from public.app_state')).rows[0].payload;
+  const finance=(await db.query<{payload:import('../app/finance/model.ts').FinanceData}>('select payload from public.finance_state')).rows[0].payload;
   assertWorkspaceShape(hr);assertValidFinanceData(finance);assert.deepEqual(hr.employees,[]);assert.deepEqual(hr.projects,[]);assert.deepEqual(finance.contracts,[]);
   await db.query("select set_config('test.uid',$1,false),set_config('test.email',$2,false)",[id,owner]);
-  await db.exec('set role authenticated');assert.equal((await db.query<any>('select public.binder_is_access_owner() as allowed')).rows[0].allowed,true);
+  await db.exec('set role authenticated');assert.equal((await db.query<{allowed:boolean}>('select public.binder_is_access_owner() as allowed')).rows[0].allowed,true);
   assert.equal((await db.query('select id from public.app_state')).rows.length,1);
   await db.exec('reset role;set role anon');
   await assert.rejects(db.query('select id from public.app_state'));

@@ -1,11 +1,12 @@
 "use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect,useLayoutEffect,useMemo,useRef,useState } from "react";
+import { replaceControlCharacters } from '../text-safety.ts';
+import { useScopedState } from '../ui/useScopedState';
 import { DOCUMENTS } from "./FinanceForms";
-import { evidenceChecklist, type FinanceAttachment, type FinanceData, type FinanceEntityType } from "./model";
+import { evidenceChecklist,type FinanceAttachment,type FinanceData,type FinanceEntityType } from "./model";
 import {
-  downloadFinanceAttachment, FINANCE_FILE_LIMIT, loadFinance, restoreFinanceAttachment,
-  trashFinanceAttachment, uploadFinanceAttachment,
+downloadFinanceAttachment,FINANCE_FILE_LIMIT,loadFinance,restoreFinanceAttachment,
+trashFinanceAttachment,uploadFinanceAttachment,
 } from "./store";
 
 export interface FinanceEvidencePanelProps {
@@ -29,7 +30,7 @@ function fileDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = fileName.replace(/[\\/\u0000-\u001f\u007f]/g, "_") || "증빙";
+  anchor.download = replaceControlCharacters(fileName.replace(/[\\/]/g, "_"), "_", true) || "증빙";
   anchor.style.display = "none";
   document.body.appendChild(anchor);
   anchor.click();
@@ -40,30 +41,28 @@ function fileDownload(blob: Blob, fileName: string): void {
 
 /** The parent supplies the only dialog/portal; this component never opens a nested overlay. */
 export default function FinanceEvidencePanel({ data, entityType, entityId, onRefresh, onClose, readOnly, local, dirty }: FinanceEvidencePanelProps) {
+  const scope = `${entityType}:${entityId}`;
   const [documentType, setDocumentType] = useState("other");
-  const [previousId, setPreviousId] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [showTrash, setShowTrash] = useState(false);
+  const [previousId, setPreviousId] = useScopedState(scope,()=>"");
+  const [files, setFiles] = useScopedState<File[]>(scope,()=>[]);
+  const [busy, setBusy] = useScopedState(scope,()=>false);
+  const [progress, setProgress] = useScopedState(scope,()=>"");
+  const [message, setMessage] = useScopedState(scope,()=>"");
+  const [error, setError] = useScopedState(scope,()=>"");
+  const [showTrash, setShowTrash] = useScopedState(scope,()=>false);
   const liveRef = useRef(true);
   const operationRef = useRef(0);
-  const scope = `${entityType}:${entityId}`;
   const scopeRef = useRef(scope);
   const flagsRef = useRef({ readOnly, local, dirty });
   const fileInputRef = useRef<HTMLInputElement>(null);
-  scopeRef.current = scope;
-  flagsRef.current = { readOnly, local, dirty };
+  useLayoutEffect(()=>{scopeRef.current = scope;
+  flagsRef.current = { readOnly, local, dirty };},[scope,readOnly,local,dirty]);
   useEffect(() => {
     liveRef.current = true;
     return () => { liveRef.current = false; operationRef.current += 1; };
   }, []);
   useEffect(() => {
     operationRef.current += 1;
-    setPreviousId(""); setFiles([]); setBusy(false); setProgress(""); setMessage(""); setError("");
-    setShowTrash(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, [scope]);
 

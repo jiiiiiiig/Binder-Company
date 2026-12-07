@@ -1,5 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,mkdir,writeFile,readFile,rm,cp,access} from 'node:fs/promises';import {tmpdir} from 'node:os';import {resolve,relative,dirname} from 'node:path';
-import {retainClientAssets,verifyRetainedClientAssets,retainedArtifactDigest} from '../build/retained-client-assets.mjs';import {releaseId} from '../build/release-flow.mjs';
+import assert from 'node:assert/strict';
+import { access,cp,mkdir,mkdtemp,readFile,rm,writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname,relative,resolve } from 'node:path';
+import test from 'node:test';
+import { releaseId } from '../build/release-flow.mjs';
+import { retainClientAssets,retainedArtifactDigest,verifyRetainedClientAssets } from '../build/retained-client-assets.mjs';
 const now=Date.parse('2026-11-23T00:00:00Z'),entry={origin:'https://demo.example.invalid',projectRef:'d'.repeat(20),workerName:'binder-demo'};
 async function fixture(){
  const root=await mkdtemp(resolve(tmpdir(),'binder-retained-')),dist=resolve(root,'dist'),ledger=resolve(root,'work/releases');
@@ -25,7 +30,7 @@ test('inherited client code is not retained transitively and releases older than
  const old=await fixture();try{await old.seed({createdAt:new Date(now-8*86400000).toISOString()});assert.equal((await retainClientAssets(old.dist,{root:old.root,now})).retainedClientFiles,0);}finally{await old.close();}
 });
 test('retention follows only three verified releases and records the exact source boundary',async()=>{
- const f=await fixture();try{let previous:string|null=null;for(let i=0;i<4;i++){const candidate=await f.seed({paths:{['_next/static/chunks/module-'+i+'-abcdefgh.js']:'export const value='+i},previous});previous=candidate.releaseId;}assert.equal((await retainClientAssets(f.dist,{root:f.root,now})).retainedClientFiles,3);await assert.rejects(access(resolve(f.dist,'client/_next/static/chunks/module-0-abcdefgh.js')));const manifest=JSON.parse(await readFile(resolve(f.dist,'server/binder-release.json'),'utf8'));assert.ok(manifest.retainedClientAssets.files.every((file:any)=>file.projectRef===entry.projectRef&&file.origin===entry.origin));}finally{await f.close();}
+ const f=await fixture();try{let previous:string|null=null;for(let i=0;i<4;i++){const candidate=await f.seed({paths:{['_next/static/chunks/module-'+i+'-abcdefgh.js']:'export const value='+i},previous});previous=candidate.releaseId;}assert.equal((await retainClientAssets(f.dist,{root:f.root,now})).retainedClientFiles,3);await assert.rejects(access(resolve(f.dist,'client/_next/static/chunks/module-0-abcdefgh.js')));const manifest=JSON.parse(await readFile(resolve(f.dist,'server/binder-release.json'),'utf8'));assert.ok(manifest.retainedClientAssets.files.every((file:{projectRef:string;origin:string})=>file.projectRef===entry.projectRef&&file.origin===entry.origin));}finally{await f.close();}
 });
 test('artifact verification rejects altered retained bytes and missing completion metadata',async()=>{
  const f=await fixture();try{await assert.rejects(verifyRetainedClientAssets(f.dist,f.current));await f.seed();await retainClientAssets(f.dist,{root:f.root,now});const manifest=JSON.parse(await readFile(resolve(f.dist,'server/binder-release.json'),'utf8'));await writeFile(resolve(f.dist,'client/_next/static/chunks/pdf-abcdefgh.js'),'changed');await assert.rejects(verifyRetainedClientAssets(f.dist,manifest));await verifyRetainedClientAssets(f.dist,{...f.current,clientAssetRetentionVersion:undefined});}finally{await f.close();}

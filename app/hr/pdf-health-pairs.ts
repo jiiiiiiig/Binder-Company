@@ -1,4 +1,4 @@
-import type {ParsedInsurance,ParsedPerson,PendingHealthRow,PdfLayoutPage,PdfText} from './pdf-layout.ts';
+import type { ParsedInsurance,ParsedPerson,PdfLayoutPage,PdfText,PendingHealthRow } from './pdf-layout.ts';
 type Column={left:number;right:number};
 type Identity={name:string;certificate:string;resident:string;reason:string;conflict:boolean};
 type Fragment=ParsedPerson['fragments'][number];
@@ -41,7 +41,7 @@ function identity(parts:Part[],pages:PdfLayoutPage[]):Identity{
  const identifier=(values:string[],pattern:RegExp)=>{
   const full=[...new Set(values.filter(value=>pattern.test(value)))];
   if(full.length>1)return {value:'',conflict:true};
-  if(full.length===1)return {value:full[0],conflict:values.some(value=>/^[\d*\-]+$/.test(value)&&!full[0].includes(value))};
+  if(full.length===1)return {value:full[0],conflict:values.some(value=>/^[\d*-]+$/.test(value)&&!full[0].includes(value))};
   const joined=values.join('');return {value:pattern.test(joined)?joined:'',conflict:false};
  };
  const cert=identifier(certs,/^\d{11}$/),resident=identifier(residents,/^\d{6}-\d(?:\d{6}|\*{6})$/);
@@ -138,7 +138,7 @@ export function readHealthPairs(pages:PdfLayoutPage[],month:string,reader:Reader
    &&parts.every(part=>identity([part],pages).name.length>=2)&&!who.certificate&&!who.resident;
   if(who.conflict||repeatedNameWithoutId){for(const part of parts)unresolved([part]);return;}
   if(!parts.some(p=>p.ink)){skippedRows++;return;}
-  const unclearName=!who.name||!/^[\p{L}\p{M}·.'()\-]{2,100}$/u.test(who.name);
+  const unclearName=!who.name||!/^[\p{L}\p{M}·.'()-]{2,100}$/u.test(who.name);
   // OCR can overlap characters in a name while both printed charge bands and
   // page boundaries are proven. Review that name without breaking the pair.
   const reviewImageName=unclearName&&parts.some(part=>pages[part.fragment.page].recognition==='image');

@@ -1,7 +1,12 @@
 "use client";
-import {useEffect,useMemo,useRef,useState} from "react";
 import type * as React from "react";
-import {focusYearScrollLeft} from "./timeline";
+import { useEffect,useMemo,useRef,useSyncExternalStore } from "react";
+import { focusYearScrollLeft } from "./timeline";
+import { useScopedState } from "./ui/useScopedState";
+
+const subscribeHydration=()=>()=>{};
+const clientHydrated=()=>true;
+const serverHydrated=()=>false;
 
 export default function Grid({
   heads,
@@ -27,11 +32,14 @@ export default function Grid({
       else groups.push({year,count:1});
       return groups;
     }, []);
-  const defaults=useMemo(()=>all.map((_,i)=>i<prefix?(layoutKey==="labor"?[76,104,46][i]||46:layoutKey==="salary"?140:136):layoutKey==="salary"||layoutKey==="insurance"?80:layoutKey==="labor"?84:64),[all.length,layoutKey,prefix]);
-  const [widths,setWidths]=useState<number[]>(defaults),[widthsReady,setWidthsReady]=useState(false);
+  const defaults=useMemo(()=>Array.from({length:all.length},(_,i)=>i<prefix?(layoutKey==="labor"?[76,104,46][i]||46:layoutKey==="salary"?140:136):layoutKey==="salary"||layoutKey==="insurance"?80:layoutKey==="labor"?84:64),[all.length,layoutKey,prefix]);
   const wrapRef=useRef<HTMLDivElement>(null),positioned=useRef(false);
   const monthKeySignature=monthKeys.join("|"),widthStorageKey=layoutKey==="labor"?`binder-table-widths:${layoutKey}:phase-v2:${all.length}`:`binder-table-widths:${layoutKey}:timeline-${monthKeys[0]?.slice(0,4)||'empty'}-v1`;
-  useEffect(()=>{let next=defaults;try{const stored=JSON.parse(localStorage.getItem(widthStorageKey)||"null");if(Array.isArray(stored)&&stored.length===all.length)next=stored}catch{}setWidths(next);setWidthsReady(true)},[widthStorageKey,all.length,defaults]);
+  const widthsReady=useSyncExternalStore(subscribeHydration,clientHydrated,serverHydrated);
+  const [widths,setWidths]=useScopedState<number[]>(`${widthStorageKey}:${all.length}:${widthsReady}`,()=>{
+    if(widthsReady)try{const stored:unknown=JSON.parse(localStorage.getItem(widthStorageKey)||"null");if(Array.isArray(stored)&&stored.length===all.length)return stored as number[];}catch{/* A corrupt preference falls back to the unchanged column defaults. */}
+    return defaults;
+  });
   useEffect(()=>{if(widthsReady)localStorage.setItem(widthStorageKey,JSON.stringify(widths))},[widthStorageKey,widths,widthsReady]);
   useEffect(()=>{positioned.current=false},[focusYear,monthKeySignature]);
   useEffect(()=>{
@@ -80,4 +88,3 @@ export default function Grid({
     </div>
   );
 }
-

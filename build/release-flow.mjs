@@ -1,7 +1,7 @@
-import {createHash} from 'node:crypto';
+import { createHash } from 'node:crypto';
 const reject=()=>{throw new Error('Release approval or version boundary rejected');};
 export const sha256=data=>createHash('sha256').update(data).digest('hex');
-export function releaseId(record){const {releaseId,...content}=record;return sha256(JSON.stringify(content));}
+export function releaseId(record){const {releaseId,...content}=record;void releaseId;return sha256(JSON.stringify(content));}
 export function assertCandidate(candidate){
  if(!candidate||candidate.schemaVersion!==1||!['demo','production'].includes(candidate.environment)||!['deploy','rollback'].includes(candidate.operation)||candidate.releaseId!==releaseId(candidate))reject();
  if(candidate.siteId&&(candidate.environment!=='production'||!/^[a-z][a-z0-9-]{0,39}$/.test(candidate.siteId)))reject();

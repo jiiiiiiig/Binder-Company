@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { sortProjects } from "../../project-order";
-import { ceil2, num, raw10, tk } from "../format";
+import { useScopedState } from '../../ui/useScopedState';
+import { ceil2,num,raw10,tk } from "../format";
 import type { Project } from "../model";
 
 export function RateInput({
@@ -14,10 +15,7 @@ export function RateInput({
   onChange: (value: number) => void;
 }) {
   const [editing, setEditing] = useState(false),
-    [draft, setDraft] = useState(() => raw10(ceil2(value)));
-  useEffect(() => {
-    if (!editing) setDraft(raw10(ceil2(value)));
-  }, [value, editing]);
+    [draft, setDraft] = useScopedState(`${value}:${editing}`,() => raw10(ceil2(value)),previous=>editing?previous:raw10(ceil2(value)));
   const edit = (text: string) => {
     const next = text.replaceAll(",", "");
     if (!/^\d*(?:\.\d{0,10})?$/.test(next)) return;
@@ -112,7 +110,7 @@ export function Budget({
         <label>
           <span>현재 계획</span>
           <div className="budget-value">
-            <strong>{Number.isFinite(planned) ? tk(planned) : "—"}</strong>
+            <output><strong>{Number.isFinite(planned) ? tk(planned) : "—"}</strong></output>
             <em>{Number.isFinite(planned) ? unit : ""}</em>
           </div>
         </label>

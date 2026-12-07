@@ -1,6 +1,12 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
-import {PDFDocument,PDFString,rgb,StandardFonts} from 'pdf-lib';import {getDocument,OPS,AnnotationMode} from 'pdfjs-dist/legacy/build/pdf.mjs';
-import {readAllPdfPages} from '../app/hr/pdf-geometry.ts';import {verifyEmptyPdfBody,verifyEmptyPdfPage} from '../app/hr/pdf-blank-render.ts';import {parseInsuranceLayout,type PdfLayoutPage} from '../app/hr/pdf-layout.ts';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import { PDFDocument,PDFString,rgb,StandardFonts } from 'pdf-lib';
+import { AnnotationMode,getDocument,OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { verifyEmptyPdfBody,verifyEmptyPdfPage } from '../app/hr/pdf-blank-render.ts';
+import { readAllPdfPages } from '../app/hr/pdf-geometry.ts';
+import { parseInsuranceLayout } from '../app/hr/pdf-layout.ts';
 const {createCanvas}=createRequire(import.meta.resolve('pdfjs-dist/legacy/build/pdf.mjs'))('@napi-rs/canvas');
 const canvas=()=>createCanvas(1,1) as HTMLCanvasElement;
 async function layouts(bytes:Uint8Array){const task=getDocument({data:bytes,useSystemFonts:true});try{return await readAllPdfPages(await task.promise,OPS,(p,l)=>verifyEmptyPdfBody(p,l,canvas,AnnotationMode.ENABLE),(p,l)=>verifyEmptyPdfPage(p,l,canvas,AnnotationMode.ENABLE));}finally{await task.destroy();}}

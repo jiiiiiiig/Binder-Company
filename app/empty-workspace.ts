@@ -1,11 +1,14 @@
+import type { Data,Line,Project,Status } from './workspace/model';
+export type StoredWorkspace=Omit<Data,'projects'>&{projects:(Omit<Project,'status'|'lines'>&{status:Status|'완료';categories?:unknown;lines:(Line&{actual?:number;planned?:number})[]})[]};
 /** Only an explicitly initialized new workspace may have no projects. */
-export function assertWorkspaceShape(value:any){
- if(!Array.isArray(value?.projects)||!Array.isArray(value.employees)||
-   (!value.projects.length&&value.settings?.emptyWorkspaceVersion!==1)){
+export function assertWorkspaceShape(value:unknown):asserts value is StoredWorkspace{
+ const stored=value as StoredWorkspace|null|undefined;
+ if(!Array.isArray(stored?.projects)||!Array.isArray(stored.employees)||
+   (!stored.projects.length&&stored.settings?.emptyWorkspaceVersion!==1)){
   throw new Error('저장 자료의 구조를 확인하지 못했습니다.');
  }
- if(new Set(value.projects.map((project:any)=>project?.id)).size!==value.projects.length||
-   value.projects.some((project:any)=>!project?.id||!Array.isArray(project.phases)||!project.phases.length)){
+ if(new Set(stored.projects.map((project)=>project?.id)).size!==stored.projects.length||
+   stored.projects.some((project)=>!project?.id||!Array.isArray(project.phases)||!project.phases.length)){
   throw new Error('과제 구조를 확인하지 못했습니다.');
  }
 }

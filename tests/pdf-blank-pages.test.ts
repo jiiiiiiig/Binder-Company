@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
-import {isBlankInsurancePage,insuranceContentPages,isImageInsurancePage,parseInsuranceLayout,type PdfLayoutPage,type PdfText} from '../app/hr/pdf-layout.ts';
-import {geometryFromPdfJs} from '../app/hr/pdf-geometry.ts';
-import {buildRedactionPlan} from '../app/hr/evidence.ts';
+import { test } from 'node:test';
+import { buildRedactionPlan } from '../app/hr/evidence.ts';
+import { geometryFromPdfJs } from '../app/hr/pdf-geometry.ts';
+import { insuranceContentPages,isBlankInsurancePage,isImageInsurancePage,parseInsuranceLayout,type PdfLayoutPage,type PdfText } from '../app/hr/pdf-layout.ts';
 
 const token=(text:string,x:number,y:number,width=70):PdfText=>({text,x,y,width,height:10});
 function chrome(pageNumber:number,total=3):PdfText[]{
@@ -79,7 +79,7 @@ const codes={save:1,restore:2,transform:3,constructPath:4,clip:5,eoClip:6,endPat
  paintImageXObject:11,paintInlineImageXObject:12,paintImageMaskXObject:13,paintImageXObjectRepeat:14,
  paintImageMaskXObjectRepeat:15,paintSolidColorImageMask:16,shadingFill:17,showText:18};
 const rectangle=new Float32Array([0,20,20,1,100,20,1,100,100,1,20,100,4]);
-function geometry(fnArray:number[],argsArray:any[]){
+function geometry(fnArray:number[],argsArray:unknown[][]){
  return geometryFromPdfJs({width:600,height:800,transform:[1,0,0,1,0,0],items:[],ops:{fnArray,argsArray},codes});
 }
 

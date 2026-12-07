@@ -1,7 +1,13 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';
-import {calculatePayroll} from '../app/hr/payroll.ts';import {insuranceForecastForMonth} from '../app/hr/payroll-settings.ts';
-import {calculateLaborMonth,summarizePayrollMonth} from '../app/hr/labor-engine.ts';import {resolveEmployeeInsurance,type InsuranceNotice} from '../app/hr/insurance.ts';
-import {researcherData} from '../app/hr/researcher-data.ts';
+type LaborMatrix=Record<string,Record<string,Record<string,import('../app/hr/labor-engine.ts').LaborMonthResult>>>;
+import { PGlite } from '@electric-sql/pglite';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { resolveEmployeeInsurance,type InsuranceNotice } from '../app/hr/insurance.ts';
+import { calculateLaborMonth,summarizePayrollMonth } from '../app/hr/labor-engine.ts';
+import { insuranceForecastForMonth } from '../app/hr/payroll-settings.ts';
+import { calculatePayroll } from '../app/hr/payroll.ts';
+import { researcherData } from '../app/hr/researcher-data.ts';
 const months=['2026-10','2026-11','2026-12'];
 const employee={id:'qa-a',name:'검토직원',joined:'2026-10',left:null,salaries:Object.fromEntries(months.map(k=>[k,3000]))};
 const project={id:'qa-p',alias:'계산검토',start:months[0],end:months[2],status:'참여중',multiplier:false,laborMethod:'actual-insurance' as const,phases:[{id:'year',start:months[0],end:months[2]}],allocations:[{employeeId:employee.id,kind:'현금' as const,rates:Object.fromEntries(months.map(k=>[k,20]))}]};
@@ -82,11 +88,11 @@ test('DB조회자와편집자·로컬 동일, 함수권한·설정·자료보존
   const sql=readFileSync(new URL('../supabase/migrations/20261125_deferred_insurance_forecast.sql',import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);
   assert.equal(await snap(),before);assert.deepEqual((await db.query("select proacl,proowner,proconfig,prosecdef,provolatile from pg_proc where oid='binder_hr_labor_amounts(timestamptz)'::regprocedure")).rows,attrs);
   for(const role of ['viewer','admin']){
-   await db.query("select set_config('test.role',$1,false)",[role]);const remote=(await db.query<any>('select binder_hr_labor_amounts($1) result',[stamp])).rows[0].result;
+   await db.query("select set_config('test.role',$1,false)",[role]);const remote=(await db.query<{result:LaborMatrix}>('select binder_hr_labor_amounts($1) result',[stamp])).rows[0].result;
    for(const k of months)for(const field of ['amount','executableAmount','forecast','kind','rate'] as const)assert.equal(remote[project.id][employee.id][k][field],labor(k)[field]);
   }
   await db.exec("delete from hr_insurance_documents where insurance_type='health'");
-  const remote=(await db.query<any>('select binder_hr_labor_amounts($1) result',[stamp])).rows[0].result;
+  const remote=(await db.query<{result:LaborMatrix}>('select binder_hr_labor_amounts($1) result',[stamp])).rows[0].result;
   assert.equal(remote[project.id][employee.id]['2026-11'].payrollAmount,labor('2026-11',docs.filter(n=>n.type!=='health')).payrollAmount);
   await db.exec('set role anon');await assert.rejects(db.query('select binder_hr_labor_amounts($1)',[stamp]));
  }finally{await db.close();}
